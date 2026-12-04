@@ -247,5 +247,19 @@ func (a *ArchiveOrg) TorrentSource(ctx context.Context, id string) (*TorrentSour
 	if err != nil {
 		return nil, fmt.Errorf("parse archive.org torrent: %w", err)
 	}
+	fixArchiveWebSeeds(mi)
 	return &TorrentSource{MetaInfo: mi}, nil
+}
+
+// fixArchiveWebSeeds adds the trailing slash archive.org leaves off its web
+// seeds ("http://ia600502.us.archive.org/11/items"). A multi-file torrent
+// needs it (BEP 19: the client appends "<name>/<path>"): without it
+// anacrolix/torrent logs a warning and never uses the seed, so a film with
+// no BitTorrent peers would not download at all.
+func fixArchiveWebSeeds(mi *metainfo.MetaInfo) {
+	for i, u := range mi.UrlList {
+		if u != "" && !strings.HasSuffix(u, "/") {
+			mi.UrlList[i] = u + "/"
+		}
+	}
 }

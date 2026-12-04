@@ -82,7 +82,7 @@ func (a *ArchiveOrg) Duration(ctx context.Context, id string) (float64, error) {
 	if err != nil {
 		return 0, err
 	}
-	return archiveDuration(result.Metadata.Runtime, result.Files), nil
+	return archiveDuration(string(result.Metadata.Runtime), result.Files), nil
 }
 
 // FetchByID returns a single item's metadata, enriched with OMDB stats.
@@ -98,19 +98,19 @@ func (a *ArchiveOrg) FetchByID(ctx context.Context, id string) (*Media, error) {
 	if md.Identifier == "" && md.Title == "" && len(result.Files) == 0 {
 		return nil, nil
 	}
-	date := md.Date
+	date := string(md.Date)
 	if date == "" {
-		date = md.PublicDate
+		date = string(md.PublicDate)
 	}
 	if date == "" {
 		date = result.CreatedStr
 	}
 
-	externalID := md.Identifier
+	externalID := string(md.Identifier)
 	if externalID == "" {
 		externalID = id
 	}
-	title := md.Title
+	title := string(md.Title)
 	if title == "" {
 		title = externalID
 	}
@@ -121,21 +121,21 @@ func (a *ArchiveOrg) FetchByID(ctx context.Context, id string) (*Media, error) {
 		ExternalID:   externalID,
 		Provider:     a.ID(),
 		Title:        title,
-		Description:  PlainText(md.Description),
-		Creator:      md.Creator,
+		Description:  PlainText(string(md.Description)),
+		Creator:      string(md.Creator),
 		Date:         date,
-		Year:         mediaYear(md.Date),
+		Year:         mediaYear(string(md.Date)),
 		ThumbnailURL: thumbnailURL(externalID),
 		CreatedAt:    now,
 		UpdatedAt:    now,
 	}
-	info, err := omdbLookup(ctx, a.omdbKey, omdbQuery{Title: md.Title, Year: m.Year})
+	info, err := omdbLookup(ctx, a.omdbKey, omdbQuery{Title: string(md.Title), Year: m.Year})
 	if err != nil {
-		a.log.Warn("OMDB stats unavailable", "title", md.Title, "error", err)
+		a.log.Warn("OMDB stats unavailable", "title", string(md.Title), "error", err)
 	}
 	applyOMDB(m, info)
 	if m.DurationSeconds == 0 {
-		m.DurationSeconds = archiveDuration(md.Runtime, result.Files)
+		m.DurationSeconds = archiveDuration(string(md.Runtime), result.Files)
 	}
 	return m, nil
 }
@@ -196,22 +196,23 @@ func (a *ArchiveOrg) search(ctx context.Context, lucene, sortBy string, page, ro
 
 	list := make([]Media, len(result.Response.Items))
 	for i, item := range result.Response.Items {
-		date := item.Date
+		id := string(item.Identifier)
+		date := string(item.Date)
 		if date == "" {
-			date = item.PublicDate
+			date = string(item.PublicDate)
 		}
 		now := time.Now()
 		list[i] = Media{
-			ID:          InternalID(item.Identifier, a.ID()),
-			ExternalID:  item.Identifier,
+			ID:          InternalID(id, a.ID()),
+			ExternalID:  id,
 			Provider:    a.ID(),
-			Title:       item.Title,
-			Description: PlainText(item.Description),
-			Creator:     item.Creator,
+			Title:       string(item.Title),
+			Description: PlainText(string(item.Description)),
+			Creator:     string(item.Creator),
 			Date:        date,
 			// publicdate is the upload date, not the production year.
-			Year:         mediaYear(item.Date),
-			ThumbnailURL: thumbnailURL(item.Identifier),
+			Year:         mediaYear(string(item.Date)),
+			ThumbnailURL: thumbnailURL(id),
 			CreatedAt:    now,
 			UpdatedAt:    now,
 		}

@@ -20,7 +20,8 @@
     "signup": "S'inscrire"
   },
   "footer": {
-    "project": "Projet 42 · {{year}}"
+    "project": "Un projet de l'école 42, {{year}}",
+    "note": "Tous les films présentés ici sont dans le domaine public."
   },
   "fields": {
     "email": "E-mail",
@@ -133,26 +134,25 @@
     "edit": "Modifier votre profil"
   },
   "browse": {
-    "statusLine": "Hypertube // Fil vidéo",
-    "title": "Découvrir, chercher, regarder",
-    "subtitle": "Des films libres de droits de l'Internet Archive, diffusés pendant que le serveur les télécharge.",
+    "title": "Des films qui appartiennent à tous",
+    "subtitle": "Classiques du muet, films noirs et séries B de l'Internet Archive et de Public Domain Torrents. Choisissez-en un : il démarre pendant que le serveur le télécharge.",
     "searchRegion": "Recherche Hypertube",
     "searchLabel": "Rechercher des vidéos",
-    "searchPlaceholder": "Rechercher sur Hypertube",
+    "searchPlaceholder": "Rechercher dans les archives",
     "searchAria": "Rechercher des vidéos Hypertube",
-    "loadingTitle": "Chargement du fil...",
-    "loadingBody": "Récupération du dernier catalogue de l'Internet Archive.",
+    "loadingTitle": "Chargement des films…",
+    "loadingBody": "Interrogation des catalogues de l'Internet Archive et de Public Domain Torrents. La première page peut prendre quelques secondes.",
     "errorTitle": "Impossible de charger le fil",
     "errorBody": "L'API média n'a pas répondu correctement.",
     "results": "Résultats vidéo",
     "videoAria": "Vidéo {{title}} par {{channel}}",
     "videoDetails": "Détails de la vidéo",
-    "emptyTitle": "Aucune vidéo trouvée",
+    "emptyTitle": "Aucun film trouvé",
     "emptyBody": "Essayez une recherche plus large ou réinitialisez les filtres.",
     "loadingMoreAria": "Chargement d'autres vidéos",
     "loadingMore": "Chargement...",
     "nextPageFailed": "Impossible de charger la page suivante.",
-    "endOfFeed": "// fin du fil",
+    "endOfFeed": "Fin",
     "unknownDate": "Date inconnue",
     "unknownYear": "Année inconnue",
     "imdbRating": "IMDb {{rating}}",
@@ -211,7 +211,7 @@
     "movie": "Film"
   },
   "movie": {
-    "back": "← Retour à la bibliothèque",
+    "back": "Retour à la bibliothèque",
     "loading": "Chargement du film...",
     "errorTitle": "Impossible de charger ce film",
     "errorBody": "Il n'existe peut-être pas chez son fournisseur, ou le fournisseur n'a pas répondu.",

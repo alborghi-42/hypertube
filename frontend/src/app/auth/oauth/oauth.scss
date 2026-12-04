@@ -6,7 +6,7 @@
 
 .form-error {
   margin: 0;
-  font-size: 0.8rem;
+  font-size: 0.9rem;
   color: var(--ht-danger);
 }
 
@@ -25,15 +25,10 @@
   color: var(--ht-text-0);
   text-align: center;
   text-decoration: none;
-  font-weight: 700;
+  font-weight: 600;
 
   &:hover {
     border-color: var(--ht-accent);
-  }
-
-  &:focus-visible {
-    outline: 2px solid var(--ht-accent);
-    outline-offset: 1px;
   }
 }
 
@@ -57,8 +52,9 @@
   display: flex;
   align-items: center;
   gap: 0.75rem;
-  font-size: 0.8rem;
-  color: var(--ht-text-1);
+  font-size: 0.9rem;
+  font-style: italic;
+  color: var(--ht-text-2);
 
   &::before,
   &::after {

@@ -20,7 +20,8 @@
     "signup": "Registrati"
   },
   "footer": {
-    "project": "Progetto 42 · {{year}}"
+    "project": "Un progetto della scuola 42, {{year}}",
+    "note": "Tutti i film qui sono di pubblico dominio."
   },
   "fields": {
     "email": "Email",
@@ -133,26 +134,25 @@
     "edit": "Modifica il tuo profilo"
   },
   "browse": {
-    "statusLine": "Hypertube // Feed video",
-    "title": "Scopri, cerca, guarda",
-    "subtitle": "Film legali dall'Internet Archive, in streaming mentre il server li scarica.",
+    "title": "Film che appartengono a tutti",
+    "subtitle": "Classici del muto, noir e film di serie B dall'Internet Archive e da Public Domain Torrents. Scegline uno: parte mentre il server lo scarica.",
     "searchRegion": "Ricerca Hypertube",
     "searchLabel": "Cerca video",
-    "searchPlaceholder": "Cerca su Hypertube",
+    "searchPlaceholder": "Cerca nell'archivio",
     "searchAria": "Cerca video su Hypertube",
-    "loadingTitle": "Caricamento feed...",
-    "loadingBody": "Recupero dell'ultimo catalogo dall'Internet Archive.",
+    "loadingTitle": "Caricamento dei film…",
+    "loadingBody": "Richiesta dei cataloghi all'Internet Archive e a Public Domain Torrents. La prima pagina può richiedere qualche secondo.",
     "errorTitle": "Impossibile caricare il feed",
     "errorBody": "L'API dei media non ha risposto correttamente.",
     "results": "Risultati video",
     "videoAria": "Video {{title}} di {{channel}}",
     "videoDetails": "Dettagli video",
-    "emptyTitle": "Nessun video trovato",
+    "emptyTitle": "Nessun film trovato",
     "emptyBody": "Prova una ricerca più ampia o azzera i filtri.",
     "loadingMoreAria": "Caricamento di altri video",
     "loadingMore": "Caricamento...",
     "nextPageFailed": "Impossibile caricare la pagina successiva.",
-    "endOfFeed": "// fine del feed",
+    "endOfFeed": "Fine",
     "unknownDate": "Data sconosciuta",
     "unknownYear": "Anno sconosciuto",
     "imdbRating": "IMDb {{rating}}",
@@ -211,7 +211,7 @@
     "movie": "Film"
   },
   "movie": {
-    "back": "← Torna alla libreria",
+    "back": "Torna alla libreria",
     "loading": "Caricamento del film...",
     "errorTitle": "Impossibile caricare questo film",
     "errorBody": "Potrebbe non esistere presso il suo fornitore, oppure il fornitore non ha risposto.",

@@ -22,6 +22,7 @@ import {
   type MediaDoc,
   type MediaListParams,
 } from '../media/media-api';
+import { usableCover } from '../media/cover';
 
 interface Video {
   id: string;
@@ -34,7 +35,7 @@ interface Video {
   rating: number | null;
   genres: string[];
   watched: boolean;
-  accent: string;
+  /** '' when the film has no usable cover: the card shows a title card instead. */
   thumbnailUrl: string;
 }
 
@@ -115,6 +116,13 @@ export class Browse {
     },
   });
 
+  /** Thumbnails that failed to load: their cards fall back to the title card. */
+  readonly brokenThumbnails = signal<ReadonlySet<string>>(new Set());
+
+  onThumbnailError(url: string): void {
+    this.brokenThumbnails.update((broken) => new Set(broken).add(url));
+  }
+
   readonly isLoadingMore = computed(() => this.mediaResource.isLoading() && this.currentPage() > 1);
 
   readonly videos = computed(() =>
@@ -136,8 +144,7 @@ export class Browse {
             typeof doc.imdb_rating === 'number' && doc.imdb_rating > 0 ? doc.imdb_rating : null,
           genres: doc.genres ?? [],
           watched: doc.watched === true,
-          accent: '0.71 0.17 150',
-          thumbnailUrl: doc.thumbnailUrl ?? doc.thumbnail_url ?? '',
+          thumbnailUrl: usableCover(doc.thumbnailUrl ?? doc.thumbnail_url),
         };
       }),
   );
@@ -282,7 +289,7 @@ export class Browse {
 
   private preloadThumbnails(docs: MediaDoc[]): void {
     for (const doc of docs) {
-      const url = (doc.thumbnailUrl ?? doc.thumbnail_url ?? '').trim();
+      const url = usableCover(doc.thumbnailUrl ?? doc.thumbnail_url);
       if (!url || this.preloadedThumbnailUrls.has(url)) {
         continue;
       }

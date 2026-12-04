@@ -1,11 +1,28 @@
 <div class="player-wrap">
   @if (!requested()) {
-    <button type="button" class="player-start" (click)="start()">
+    <button
+      type="button"
+      class="player-start"
+      [attr.aria-label]="
+        filmTitle() ? ('player.playTitle' | transloco: { title: filmTitle() }) : null
+      "
+      (click)="start()"
+    >
       @if (poster()) {
-        <img class="player-backdrop" [src]="poster()" alt="" />
+        <img
+          class="player-backdrop"
+          [src]="poster()"
+          alt=""
+          (error)="$any($event.target).hidden = true"
+        />
       }
-      <span class="play-icon" aria-hidden="true"></span>
-      <span class="play-label">{{ 'player.play' | transloco }}</span>
+      <span class="start-frame">
+        <span class="play-icon" aria-hidden="true"></span>
+        <span class="play-label">{{ 'player.play' | transloco }}</span>
+        @if (lengthLabel()) {
+          <span class="play-length">{{ lengthLabel() }}</span>
+        }
+      </span>
     </button>
   } @else if (current(); as s) {
     <video
@@ -47,10 +64,10 @@
     }
   } @else if (stream.error()) {
     <div class="player-state error" aria-live="assertive">
-      <h3>{{ 'player.errorTitle' | transloco }}</h3>
+      <h2>{{ 'player.errorTitle' | transloco }}</h2>
       <p>{{ 'player.errorBody' | transloco }}</p>
       <button type="button" class="retry-btn" (click)="retry()">
-        {{ 'common.retry' | transloco }}
+        {{ 'player.retry' | transloco }}
       </button>
     </div>
   } @else {
@@ -69,7 +86,7 @@
   </p>
 }
 @if (streamFailed()) {
-  <p class="player-note" aria-live="assertive">{{ 'player.qualityBusy' | transloco }}</p>
+  <p class="player-note warn" aria-live="assertive">{{ 'player.qualityBusy' | transloco }}</p>
 }
 @if (serverSeek()) {
   <p class="player-note">{{ 'player.transcoded' | transloco }}</p>

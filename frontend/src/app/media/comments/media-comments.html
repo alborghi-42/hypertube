@@ -1,5 +1,10 @@
-<section class="comments" [attr.aria-label]="'comments.title' | transloco">
-  <h3>{{ 'comments.title' | transloco }}</h3>
+<section class="comments" aria-labelledby="comments-title">
+  <h2 id="comments-title">
+    {{ 'comments.title' | transloco }}
+    @if (comments().length) {
+      <span class="count">{{ comments().length }}</span>
+    }
+  </h2>
 
   <form class="comment-form" (submit)="post(); $event.preventDefault()">
     <label class="sr-only" for="comment-draft">{{ 'comments.write' | transloco }}</label>
@@ -13,9 +18,11 @@
     ></textarea>
     <div class="comment-form-footer">
       <span class="comment-counter" [class.over]="remaining(draft()) < 0">{{
-        remaining(draft())
+        'comments.remaining' | transloco: { count: remaining(draft()) }
       }}</span>
-      <button type="submit" [disabled]="!canPost()">{{ 'comments.post' | transloco }}</button>
+      <button type="submit" class="primary" [disabled]="!canPost()">
+        {{ 'comments.post' | transloco }}
+      </button>
     </div>
   </form>
 
@@ -26,7 +33,12 @@
   @if (commentsResource.isLoading() && !comments().length) {
     <p class="comment-status">{{ 'comments.loading' | transloco }}</p>
   } @else if (commentsResource.error()) {
-    <p class="comment-status">{{ 'comments.loadFailed' | transloco }}</p>
+    <p class="comment-status error">
+      {{ 'comments.loadFailed' | transloco }}
+      <button type="button" class="text-btn" (click)="commentsResource.reload()">
+        {{ 'common.retry' | transloco }}
+      </button>
+    </p>
   } @else {
     <ul class="comment-list">
       @for (comment of comments(); track comment.id) {
@@ -35,7 +47,7 @@
             <a class="comment-author" [routerLink]="['/users', comment.username]">{{
               comment.username
             }}</a>
-            <span>{{ formatDate(comment.created_at) }}</span>
+            <time [attr.datetime]="comment.created_at">{{ formatDate(comment.created_at) }}</time>
             @if (comment.updated_at !== comment.created_at) {
               <span>{{ 'comments.edited' | transloco }}</span>
             }
@@ -54,10 +66,15 @@
             ></textarea>
             <div class="comment-actions">
               <span class="comment-counter" [class.over]="remaining(editDraft()) < 0">{{
-                remaining(editDraft())
+                'comments.remaining' | transloco: { count: remaining(editDraft()) }
               }}</span>
-              <button type="button" [disabled]="!canSaveEdit()" (click)="saveEdit(comment)">
-                {{ 'common.save' | transloco }}
+              <button
+                type="button"
+                class="primary"
+                [disabled]="!canSaveEdit()"
+                (click)="saveEdit(comment)"
+              >
+                {{ 'comments.saveEdit' | transloco }}
               </button>
               <button type="button" (click)="cancelEdit()">
                 {{ 'common.cancel' | transloco }}
@@ -68,10 +85,10 @@
             @if (isOwn(comment)) {
               <div class="comment-actions">
                 <button type="button" [disabled]="busy()" (click)="startEdit(comment)">
-                  {{ 'common.edit' | transloco }}
+                  {{ 'comments.edit' | transloco }}
                 </button>
                 <button type="button" [disabled]="busy()" (click)="remove(comment)">
-                  {{ 'common.delete' | transloco }}
+                  {{ 'comments.delete' | transloco }}
                 </button>
               </div>
             }

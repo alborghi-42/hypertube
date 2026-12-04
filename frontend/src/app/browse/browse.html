@@ -11,7 +11,6 @@
         [value]="searchQuery()"
         (input)="onSearchInput($event)"
         [placeholder]="'browse.searchPlaceholder' | transloco"
-        [attr.aria-label]="'browse.searchAria' | transloco"
       />
     </div>
   </header>
@@ -96,36 +95,46 @@
       />
     </fieldset>
 
-    <button
-      type="button"
-      class="reset-btn"
-      [disabled]="!hasActiveFilters()"
-      (click)="resetFilters()"
-    >
-      {{ 'browse.controls.reset' | transloco }}
-    </button>
+    @if (hasActiveFilters()) {
+      <button type="button" class="reset-btn" (click)="resetFilters()">
+        {{ 'browse.controls.reset' | transloco }}
+      </button>
+    }
   </form>
 
-  @if (hasActiveFilters() && allDocs().length) {
-    <p class="filter-summary" aria-live="polite">
-      {{
-        'browse.controls.summary'
-          | transloco: { shown: filteredVideos().length, loaded: videos().length }
-      }}
-    </p>
+  @if ((activeQuery() || hasActiveFilters()) && filteredVideos().length) {
+    <div class="shelf-heading" aria-live="polite">
+      @if (activeQuery(); as query) {
+        <h2>{{ 'browse.resultsFor' | transloco: { query: query } }}</h2>
+      }
+      @if (hasActiveFilters()) {
+        <p class="filter-summary">
+          {{
+            'browse.controls.summary'
+              | transloco: { shown: filteredVideos().length, loaded: videos().length }
+          }}
+        </p>
+      }
+    </div>
   }
 
   @if (mediaResource.isLoading() && !allDocs().length) {
-    <div class="resource-state" aria-live="polite">
-      <h2>{{ 'browse.loadingTitle' | transloco }}</h2>
-      <p>{{ 'browse.loadingBody' | transloco }}</p>
-    </div>
+    <section class="video-grid is-loading" aria-busy="true">
+      <p class="resource-note" aria-live="polite">{{ 'browse.loadingBody' | transloco }}</p>
+      @for (frame of placeholderFrames; track frame) {
+        <div class="placeholder" aria-hidden="true">
+          <span class="thumbnail"></span>
+          <span class="bar"></span>
+          <span class="bar short"></span>
+        </div>
+      }
+    </section>
   } @else if (mediaResource.error() && !allDocs().length) {
     <div class="resource-state error" aria-live="assertive">
       <h2>{{ 'browse.errorTitle' | transloco }}</h2>
       <p>{{ 'browse.errorBody' | transloco }}</p>
-      <button type="button" class="retry-btn" (click)="reloadMedia()">
-        {{ 'common.retry' | transloco }}
+      <button type="button" class="action-btn" (click)="reloadMedia()">
+        {{ 'browse.reload' | transloco }}
       </button>
     </div>
   } @else {
@@ -134,83 +143,84 @@
         <a
           class="video-card"
           [class.watched]="video.watched"
-          title="{{ video.title }}"
-          [attr.aria-label]="
-            (video.watched ? 'browse.videoAriaWatched' : 'browse.videoAria')
-              | transloco: { title: video.title, channel: video.channel }
-          "
           [routerLink]="['/movie', video.provider, video.id]"
         >
           <div class="thumbnail">
+            <!-- The title card sits under the cover: it shows while the image loads and when it never does. -->
+            <span class="title-card ht-title-card" [attr.data-tint]="video.tint" aria-hidden="true">
+              <span>{{ video.title }}</span>
+            </span>
             @if (video.thumbnailUrl && !brokenThumbnails().has(video.thumbnailUrl)) {
               <img
                 class="thumb-image"
                 [src]="video.thumbnailUrl"
-                [alt]="video.title"
+                alt=""
                 loading="lazy"
                 (error)="onThumbnailError(video.thumbnailUrl)"
               />
-            } @else {
-              <span class="title-card" aria-hidden="true">
-                <span>{{ video.title }}</span>
-              </span>
             }
             @if (video.watched) {
-              <span class="watched-badge" aria-hidden="true">{{
-                'browse.watched' | transloco
-              }}</span>
+              <span class="watched-badge">{{ 'browse.watched' | transloco }}</span>
             }
           </div>
-          <div class="video-meta" [attr.aria-label]="'browse.videoDetails' | transloco">
+          <div class="video-meta">
             <h2>{{ video.title }}</h2>
-            <p class="channel">{{ video.channel }}</p>
-            <p class="stats">
-              <span>{{ video.year || ('browse.unknownYear' | transloco) }}</span>
-              <span
-                class="rating"
-                [class.unrated]="video.rating === null"
-                [attr.aria-label]="
-                  video.rating === null
-                    ? ('browse.noRating' | transloco)
-                    : ('browse.imdbRatingAria' | transloco: { rating: video.rating })
-                "
-                >{{
-                  video.rating === null
-                    ? ('browse.noRatingShort' | transloco)
-                    : ('browse.imdbRating' | transloco: { rating: video.rating.toFixed(1) })
-                }}</span
-              >
-            </p>
+            @if (video.year || video.rating !== null) {
+              <p class="stats">
+                @if (video.year) {
+                  <span>{{ video.year }}</span>
+                }
+                @if (video.rating !== null) {
+                  <span class="rating">{{
+                    'browse.imdbRating' | transloco: { rating: video.rating.toFixed(1) }
+                  }}</span>
+                }
+              </p>
+            }
             @if (video.genres.length) {
               <p class="genres">{{ video.genres.join(', ') }}</p>
             }
+            <p class="channel">{{ video.channel }}</p>
           </div>
         </a>
       } @empty {
         <div class="empty-state">
-          <h2>{{ 'browse.emptyTitle' | transloco }}</h2>
-          <p>{{ 'browse.emptyBody' | transloco }}</p>
+          @if (activeQuery(); as query) {
+            <h2>{{ 'browse.emptySearchTitle' | transloco: { query: query } }}</h2>
+            <p>{{ 'browse.emptySearchBody' | transloco }}</p>
+          } @else {
+            <h2>{{ 'browse.emptyTitle' | transloco }}</h2>
+            <p>{{ 'browse.emptyBody' | transloco }}</p>
+          }
+          <div class="empty-actions">
+            @if (hasActiveFilters()) {
+              <button type="button" class="action-btn" (click)="resetFilters()">
+                {{ 'browse.controls.reset' | transloco }}
+              </button>
+            }
+            @if (activeQuery()) {
+              <button type="button" class="action-btn" (click)="clearSearch()">
+                {{ 'browse.clearSearch' | transloco }}
+              </button>
+            }
+          </div>
         </div>
       }
     </section>
 
     @if (isLoadingMore()) {
-      <div
-        class="load-more-state"
-        aria-live="polite"
-        [attr.aria-label]="'browse.loadingMoreAria' | transloco"
-      >
-        <span class="load-more-spinner"></span>
+      <div class="load-more-state" aria-live="polite">
+        <span class="load-more-spinner" aria-hidden="true"></span>
         <span>{{ 'browse.loadingMore' | transloco }}</span>
       </div>
     } @else if (mediaResource.error()) {
       <div class="load-more-state error" aria-live="assertive">
         <span>{{ 'browse.nextPageFailed' | transloco }}</span>
-        <button type="button" class="retry-btn" (click)="reloadMedia()">
+        <button type="button" class="action-btn" (click)="reloadMedia()">
           {{ 'common.retry' | transloco }}
         </button>
       </div>
-    } @else if (!hasMore() && allDocs().length) {
+    } @else if (!hasMore() && filteredVideos().length) {
       <p class="end-of-feed">{{ 'browse.endOfFeed' | transloco }}</p>
     }
   }

@@ -14,15 +14,26 @@
 .comments {
   display: flex;
   flex-direction: column;
-  gap: 0.8rem;
-  margin-top: 1rem;
+  gap: 0.9rem;
+  max-width: 66ch;
+  padding-top: var(--ht-space-sm);
+  border-top: 1px solid var(--ht-border);
 
-  h3 {
+  h2 {
     margin: 0;
-    font-family: var(--ht-font-display);
-    font-weight: 400;
+    display: flex;
+    align-items: baseline;
+    gap: 0.6rem;
     font-size: var(--ht-step-1);
+    font-weight: 500;
     color: var(--ht-text-0);
+  }
+
+  .count {
+    font-size: 1rem;
+    font-weight: 400;
+    font-variant-numeric: lining-nums;
+    color: var(--ht-text-2);
   }
 }
 
@@ -56,9 +67,8 @@ button {
   background: transparent;
   color: var(--ht-text-1);
   font: inherit;
+  font-size: 0.95rem;
   cursor: pointer;
-
-  color: var(--ht-text-0);
 
   &:hover:not(:disabled) {
     color: var(--ht-accent);
@@ -69,6 +79,36 @@ button {
     opacity: 0.5;
     cursor: not-allowed;
   }
+
+  &.primary {
+    padding: 0.4rem 1rem;
+    border-color: var(--ht-accent);
+    background: var(--ht-accent);
+    color: var(--ht-on-accent);
+    font-weight: 600;
+
+    &:hover:not(:disabled) {
+      background: #f6b860;
+      color: var(--ht-on-accent);
+    }
+
+    &:disabled {
+      border-color: var(--ht-border-bold);
+      background: transparent;
+      color: var(--ht-text-2);
+      opacity: 1;
+    }
+  }
+}
+
+.text-btn {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ht-accent);
+  font-style: normal;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
 }
 
 .comment-form-footer,
@@ -132,7 +172,11 @@ button {
 .comment-status {
   margin: 0;
   font-style: italic;
-  color: var(--ht-text-2);
+  color: var(--ht-text-1);
+
+  &.error {
+    color: var(--ht-danger);
+  }
 }
 
 .comment-error {

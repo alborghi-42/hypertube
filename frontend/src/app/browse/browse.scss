@@ -11,7 +11,6 @@
   padding: 0;
   margin: -1px;
   overflow: hidden;
-  clip: rect(0, 0, 0, 0);
   clip-path: inset(50%);
   white-space: nowrap;
   border: 0;
@@ -21,22 +20,23 @@
   margin: 0 auto;
   padding-inline: var(--ht-space-sm);
   width: min(1400px, 100%);
-  padding-top: clamp(1.25rem, 3vw, 2.5rem);
+  padding-top: clamp(1.25rem, 3vw, 2.25rem);
   padding-bottom: var(--ht-space-md);
   display: flex;
   flex-direction: column;
-  gap: 1.5rem;
+  gap: 1.25rem;
 }
 
 /*
  * The hero is a silent-film intertitle: a centred card inside a double rule,
- * lit like a projected frame (bright centre, dark edges) and grained.
+ * lit like a projected frame and grained. Kept short so the first row of
+ * films is visible without scrolling on a laptop screen.
  */
 .intertitle {
   position: relative;
-  width: min(54rem, 100%);
-  margin: 0 auto 0.5rem;
-  padding: clamp(2.25rem, 6vw, 3.75rem) clamp(1.25rem, 6vw, 4.5rem) clamp(1.75rem, 4vw, 2.75rem);
+  width: min(50rem, 100%);
+  margin: 0 auto 0.25rem;
+  padding: clamp(1.75rem, 4vw, 2.75rem) clamp(1.25rem, 5vw, 4rem) clamp(1.5rem, 3vw, 2.25rem);
   text-align: center;
   border: 1px solid var(--ht-border-bold);
   background:
@@ -71,10 +71,10 @@
 
   h1 {
     margin: 0 auto;
-    max-width: 16ch;
+    max-width: 18ch;
     font-family: var(--ht-font-display);
     font-weight: 400;
-    font-size: var(--ht-step-4);
+    font-size: clamp(2rem, 3.6vw + 0.9rem, 3.2rem);
     line-height: 1.08;
     letter-spacing: 0.01em;
     color: var(--ht-text-0);
@@ -83,10 +83,10 @@
   }
 
   .subtitle {
-    margin: 1.1rem auto 0;
-    max-width: 50ch;
+    margin: 0.9rem auto 0;
+    max-width: 52ch;
     font-style: italic;
-    font-size: 1.1rem;
+    font-size: 1.08rem;
     line-height: 1.55;
     color: var(--ht-text-1);
     text-wrap: pretty;
@@ -94,7 +94,7 @@
 }
 
 .search-area {
-  margin: 1.75rem auto 0;
+  margin: 1.4rem auto 0;
   width: min(34rem, 100%);
 
   input {
@@ -106,7 +106,6 @@
     background: rgb(10 18 27 / 0.85);
     color: var(--ht-text-0);
     font-size: 1.1rem;
-    transition: border-color var(--ht-transition-fast);
 
     &::placeholder {
       color: var(--ht-text-2);
@@ -124,18 +123,20 @@
   }
 }
 
+/* Sort and filters sit on one line like the column headings of a catalogue. */
 .library-controls {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
-  gap: 0.75rem 1rem;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem 1.25rem;
   align-items: end;
-  padding-bottom: 1.25rem;
+  padding-bottom: 1.1rem;
   border-bottom: 1px solid var(--ht-border);
 
   .control {
     display: flex;
     flex-direction: column;
     gap: 0.25rem;
+    flex: 1 1 11rem;
     min-width: 0;
     margin: 0;
     padding: 0;
@@ -187,25 +188,38 @@
     }
   }
 
+  /* Only present while something is filtered: a quiet text action, not a fifth box. */
   .reset-btn {
+    flex: none;
     height: 2.5rem;
-    border: 1px solid var(--ht-border-bold);
-    border-radius: var(--ht-radius-sm);
-    background: transparent;
-    color: var(--ht-text-0);
+    padding: 0 0.25rem;
+    border: 0;
+    background: none;
+    color: var(--ht-accent);
     font-size: 0.95rem;
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
     cursor: pointer;
 
-    &:hover:not(:disabled) {
-      border-color: var(--ht-accent);
-      color: var(--ht-accent);
+    &:hover {
+      color: var(--ht-text-0);
     }
+  }
+}
 
-    &:disabled {
-      color: var(--ht-text-2);
-      border-color: var(--ht-border);
-      cursor: default;
-    }
+.shelf-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.25rem 1.25rem;
+
+  h2 {
+    margin: 0;
+    font-size: var(--ht-step-1);
+    font-weight: 500;
+    line-height: 1.25;
+    color: var(--ht-text-0);
+    overflow-wrap: anywhere;
   }
 }
 
@@ -216,17 +230,17 @@
   color: var(--ht-text-2);
 }
 
-/* Films hang as bare frames with a caption: no card chrome. */
+/* Films hang as bare frames with a caption: no card chrome, no shadow. */
 .video-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 200px), 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 190px), 1fr));
   gap: 2rem 1.25rem;
 }
 
 .video-card {
   display: flex;
   flex-direction: column;
-  gap: 0.65rem;
+  gap: 0.6rem;
   min-width: 0;
   color: inherit;
   text-decoration: none;
@@ -236,23 +250,22 @@
     outline-offset: 4px;
   }
 
-  &:hover h2 {
+  /* The one hover response: the caption title takes the amber of a lit marquee. */
+  &:hover h2,
+  &:focus-visible h2 {
     color: var(--ht-accent);
   }
 
-  &:hover .thumb-image {
-    filter: brightness(1.08);
-  }
-
   &.watched .thumb-image {
-    opacity: 0.55;
-    filter: grayscale(0.7);
+    opacity: 0.5;
+    filter: grayscale(0.8);
   }
 }
 
 /* 4:3, close to the 1.37:1 Academy ratio most of these films were shot in. */
 .thumbnail {
   position: relative;
+  display: block;
   aspect-ratio: 4 / 3;
   overflow: hidden;
   border-radius: var(--ht-radius-frame);
@@ -265,24 +278,23 @@
     width: 100%;
     height: 100%;
     object-fit: cover;
-    transition: filter var(--ht-transition-fast);
   }
 
   .watched-badge {
     position: absolute;
-    top: 0.5rem;
-    left: 0.5rem;
+    bottom: 0;
+    left: 0;
+    right: 0;
     z-index: 1;
-    padding: 0.1rem 0.45rem;
-    border-radius: var(--ht-radius-sm);
-    background: var(--ht-accent);
-    color: var(--ht-on-accent);
-    font-size: 0.8rem;
-    font-weight: 600;
+    padding: 0.2rem 0.6rem;
+    background: rgb(7 12 18 / 0.82);
+    color: var(--ht-text-0);
+    font-size: 0.85rem;
+    font-style: italic;
   }
 }
 
-/* Stand-in for a missing or advert cover: the film's own title card. */
+/* The film's own title card: the frame's default face, covered by the cover once it loads. */
 .title-card {
   position: absolute;
   inset: 0;
@@ -290,19 +302,15 @@
   place-items: center;
   padding: 1rem 1.25rem;
   text-align: center;
-  background: var(--ht-grain), radial-gradient(ellipse 75% 80% at 50% 45%, #1d3047 0%, #0a121b 85%);
-  background-size:
-    160px 160px,
-    100% 100%;
   box-shadow:
-    inset 0 0 0 5px #0a121b,
+    inset 0 0 0 5px rgb(5 9 14 / 0.7),
     inset 0 0 0 6px var(--ht-border-bold);
 
   span {
     display: -webkit-box;
     overflow: hidden;
     font-family: var(--ht-font-display);
-    font-size: 1.2rem;
+    font-size: 1.15rem;
     line-height: 1.2;
     color: var(--ht-text-0);
     text-wrap: balance;
@@ -317,13 +325,14 @@
   color: var(--ht-text-2);
 }
 
+/* Caption, in catalogue order: title, year and rating, genres, then where it comes from. */
 .video-meta {
   display: flex;
   flex-direction: column;
-  gap: 0.15rem;
+  gap: 0.1rem;
 
   h2 {
-    margin: 0;
+    margin: 0 0 0.1rem;
     color: var(--ht-text-0);
     font-size: 1.05rem;
     font-weight: 600;
@@ -333,7 +342,6 @@
     line-clamp: 2;
     -webkit-line-clamp: 2;
     -webkit-box-orient: vertical;
-    transition: color var(--ht-transition-fast);
   }
 
   .channel,
@@ -345,7 +353,6 @@
   }
 
   .channel {
-    order: 3;
     font-style: italic;
   }
 
@@ -360,18 +367,40 @@
   .rating {
     color: var(--ht-accent);
     font-weight: 600;
-
-    &.unrated {
-      color: var(--ht-text-2);
-      font-weight: 400;
-    }
   }
 
   .genres {
-    order: 4;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
+  }
+}
+
+/* First load: empty frames hold the grid's shape so the page does not jump. */
+.is-loading {
+  .resource-note {
+    grid-column: 1 / -1;
+    margin: 0;
+    font-style: italic;
+    color: var(--ht-text-1);
+  }
+
+  .placeholder {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+
+  .bar {
+    display: block;
+    height: 0.8rem;
+    width: 80%;
+    border-radius: var(--ht-radius-sm);
+    background: var(--ht-bg-1);
+
+    &.short {
+      width: 45%;
+    }
   }
 }
 
@@ -382,17 +411,19 @@
   text-align: center;
 
   h2 {
-    margin: 0 0 0.5rem;
-    font-family: var(--ht-font-display);
-    font-weight: 400;
+    margin: 0 auto 0.5rem;
+    max-width: 30ch;
     font-size: var(--ht-step-2);
+    font-weight: 500;
+    line-height: 1.2;
     color: var(--ht-text-0);
+    text-wrap: balance;
+    overflow-wrap: anywhere;
   }
 
   p {
     margin: 0 auto;
-    max-width: 48ch;
-    font-style: italic;
+    max-width: 52ch;
     color: var(--ht-text-1);
   }
 
@@ -401,9 +432,20 @@
   }
 }
 
-.retry-btn {
+.empty-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.6rem;
+
+  &:empty {
+    display: none;
+  }
+}
+
+.action-btn {
   margin-top: 1rem;
-  padding: 0.45rem 1.1rem;
+  padding: 0.5rem 1.1rem;
   border: 1px solid var(--ht-accent);
   border-radius: var(--ht-radius-sm);
   background: transparent;
@@ -419,6 +461,7 @@
 
 .load-more-state {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: center;
   gap: 0.8rem;
@@ -429,7 +472,7 @@
   &.error {
     color: var(--ht-danger);
 
-    .retry-btn {
+    .action-btn {
       margin-top: 0;
     }
   }
@@ -472,24 +515,28 @@
 
 @media (max-width: 480px) {
   .intertitle {
-    padding-block: 2rem 1.5rem;
+    padding-block: 1.5rem 1.25rem;
 
     h1 {
-      font-size: 1.95rem;
+      font-size: 1.75rem;
     }
 
     .subtitle {
-      font-size: 1rem;
+      margin-top: 0.6rem;
+      font-size: 0.95rem;
     }
   }
 
-  .library-controls {
-    grid-template-columns: 1fr 1fr;
+  .search-area {
+    margin-top: 1rem;
+  }
 
-    .range,
-    .reset-btn {
-      grid-column: 1 / -1;
-    }
+  .library-controls .control {
+    flex-basis: calc(50% - 0.75rem);
+  }
+
+  .library-controls .range {
+    flex-basis: 100%;
   }
 
   .video-grid {
@@ -498,7 +545,7 @@
   }
 
   .title-card span {
-    font-size: 1rem;
+    font-size: 0.95rem;
   }
 
   .video-meta h2 {

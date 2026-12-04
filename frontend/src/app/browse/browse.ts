@@ -22,7 +22,7 @@ import {
   type MediaDoc,
   type MediaListParams,
 } from '../media/media-api';
-import { usableCover } from '../media/cover';
+import { providerName, tintOf, usableCover, type Tint } from '../media/cover';
 
 interface Video {
   id: string;
@@ -37,6 +37,7 @@ interface Video {
   watched: boolean;
   /** '' when the film has no usable cover: the card shows a title card instead. */
   thumbnailUrl: string;
+  tint: Tint;
 }
 
 export type SortKey = 'default' | 'name' | 'rating' | 'yearDesc' | 'yearAsc';
@@ -123,6 +124,12 @@ export class Browse {
     this.brokenThumbnails.update((broken) => new Set(broken).add(url));
   }
 
+  /** The search being shown, '' when browsing the whole catalogue. */
+  readonly activeQuery = computed(() => this.debouncedSearchQuery().trim());
+
+  /** Placeholder frames shown while the first page loads. */
+  readonly placeholderFrames = Array.from({ length: 12 }, (_, i) => i);
+
   readonly isLoadingMore = computed(() => this.mediaResource.isLoading() && this.currentPage() > 1);
 
   readonly videos = computed(() =>
@@ -136,7 +143,7 @@ export class Browse {
         return {
           id,
           title: rawTitle.length > 0 ? rawTitle : id,
-          channel: rawChannel.length > 0 ? rawChannel : provider,
+          channel: providerName(provider),
           provider,
           published: this.formatPublishedDate(doc.date),
           year: doc.year?.trim() || yearOf(doc.date),
@@ -145,6 +152,7 @@ export class Browse {
           genres: doc.genres ?? [],
           watched: doc.watched === true,
           thumbnailUrl: usableCover(doc.thumbnailUrl ?? doc.thumbnail_url),
+          tint: tintOf(rawTitle || id),
         };
       }),
   );
@@ -270,6 +278,16 @@ export class Browse {
   resetFilters(): void {
     this.sortKey.set('default');
     this.filters.set(NO_FILTERS);
+  }
+
+  clearSearch(): void {
+    if (this.searchDebounceTimer) {
+      clearTimeout(this.searchDebounceTimer);
+      this.searchDebounceTimer = null;
+    }
+    this.searchQuery.set('');
+    this.debouncedSearchQuery.set('');
+    this.resetFeed();
   }
 
   reloadMedia(): void {

@@ -30,6 +30,12 @@
   --ht-warning: #efa43c;
   --ht-warning-soft: rgb(239 164 60 / 0.1);
 
+  /* Title-card tints (centre, edge), one per silent-era dye. */
+  --ht-tint-night: #1d3047, #0a121b;
+  --ht-tint-amber: #46331a, #120c05;
+  --ht-tint-rose: #45232a, #12080a;
+  --ht-tint-green: #1f3a35, #07120f;
+
   --ht-font-display: 'Limelight', 'Newsreader', Georgia, serif;
   --ht-font-body: 'Newsreader', Georgia, 'Times New Roman', serif;
 
@@ -109,5 +115,32 @@ textarea {
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
+  }
+}
+
+/*
+ * A film's title card: grain over a lit centre, in one of the print tints.
+ * Used by the library frames, the movie page cover and nothing else.
+ */
+.ht-title-card {
+  --tint: var(--ht-tint-night);
+
+  background:
+    var(--ht-grain),
+    radial-gradient(ellipse 75% 80% at 50% 45%, var(--tint));
+  background-size:
+    160px 160px,
+    100% 100%;
+
+  &[data-tint='amber'] {
+    --tint: var(--ht-tint-amber);
+  }
+
+  &[data-tint='rose'] {
+    --tint: var(--ht-tint-rose);
+  }
+
+  &[data-tint='green'] {
+    --tint: var(--ht-tint-green);
   }
 }

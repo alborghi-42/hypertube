@@ -1,18 +1,15 @@
+/* Profile pages sit on the page itself, not in a raised card: the auth forms own that look. */
 :host {
   display: block;
-  padding: var(--ht-space-sm);
+  padding: var(--ht-space-md) var(--ht-space-sm) var(--ht-space-lg);
 }
 
-.profile-card {
-  width: min(36rem, 100%);
+.profile-page {
+  width: min(52rem, 100%);
   margin: 0 auto;
   display: flex;
   flex-direction: column;
-  gap: 1rem;
-  padding: clamp(1.25rem, 4vw, 2rem);
-  border: 1px solid var(--ht-border);
-  border-radius: var(--ht-radius-frame);
-  background: var(--ht-bg-1);
+  gap: var(--ht-space-sm);
 }
 
 h1 {
@@ -24,34 +21,49 @@ h1 {
   overflow-wrap: anywhere;
 }
 
+/* Own profile: picture on the left, the form beside it. */
+.profile-grid {
+  display: grid;
+  grid-template-columns: 12rem minmax(0, 1fr);
+  gap: var(--ht-space-sm) var(--ht-space-md);
+  align-items: start;
+  padding-top: var(--ht-space-sm);
+  border-top: 1px solid var(--ht-border);
+}
+
 form {
   display: flex;
   flex-direction: column;
   gap: 1rem;
+  max-width: 30rem;
 }
 
-.avatar-row {
+.avatar-col {
   display: flex;
-  align-items: center;
-  gap: var(--ht-space-sm);
+  flex-direction: column;
+  gap: 0.75rem;
 }
 
 .avatar {
-  width: 6rem;
-  height: 6rem;
+  width: 10rem;
+  height: 10rem;
   flex: none;
   object-fit: cover;
   border: 1px solid var(--ht-border-bold);
   border-radius: var(--ht-radius-frame);
-  background: var(--ht-bg-0);
+  background: var(--ht-bg-1);
 }
 
 .avatar-placeholder {
   display: grid;
   place-items: center;
   font-family: var(--ht-font-display);
-  font-size: 2.75rem;
+  font-size: 4rem;
   color: var(--ht-accent);
+  background: var(--ht-grain), radial-gradient(ellipse 75% 80% at 50% 45%, var(--ht-tint-night));
+  background-size:
+    160px 160px,
+    100% 100%;
 }
 
 .avatar-actions {
@@ -63,6 +75,72 @@ form {
   small {
     flex-basis: 100%;
   }
+}
+
+/* Another member's profile: a portrait with its caption. */
+.member {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--ht-space-sm) var(--ht-space-md);
+}
+
+.avatar-large {
+  width: 11rem;
+  height: 11rem;
+}
+
+.member-text {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+
+  h1 {
+    font-size: var(--ht-step-4);
+  }
+}
+
+.full-name {
+  margin: 0;
+  font-size: var(--ht-step-1);
+  font-style: italic;
+  color: var(--ht-text-1);
+}
+
+.status {
+  margin: 0;
+  font-style: italic;
+  color: var(--ht-text-1);
+}
+
+.status-block {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.75rem;
+  padding-left: 1.25rem;
+  border-left: 2px solid var(--ht-border-bold);
+
+  h1 {
+    font-family: var(--ht-font-body);
+    font-weight: 500;
+    font-size: var(--ht-step-2);
+  }
+
+  p {
+    margin: 0;
+    color: var(--ht-text-1);
+  }
+
+  &.error {
+    border-left-color: var(--ht-danger);
+  }
+}
+
+.text-link {
+  color: var(--ht-accent);
+  text-underline-offset: 0.2em;
 }
 
 .public-link {
@@ -131,7 +209,30 @@ select {
 
 .form-actions {
   display: flex;
-  gap: 0.5rem;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1.25rem;
+}
+
+.text-btn {
+  padding: 0.6rem 0;
+  border: 0;
+  background: none;
+  color: var(--ht-text-1);
+  font: inherit;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+  cursor: pointer;
+
+  &:hover:not(:disabled) {
+    color: var(--ht-accent);
+  }
+
+  &:disabled {
+    color: var(--ht-text-2);
+    text-decoration: none;
+    cursor: default;
+  }
 }
 
 .primary,
@@ -149,12 +250,21 @@ select {
 }
 
 .primary {
-  border: 0;
+  border: 1px solid var(--ht-accent);
   background: var(--ht-accent);
   color: var(--ht-on-accent);
 
   &:hover:not(:disabled) {
     background: #f6b860;
+  }
+
+  /* Nothing to save yet: an outline, not a muddy half-transparent fill. */
+  &:disabled {
+    border-color: var(--ht-border);
+    background: transparent;
+    color: var(--ht-text-2);
+    opacity: 1;
+    cursor: default;
   }
 }
 
@@ -180,4 +290,35 @@ select {
   overflow: hidden;
   clip: rect(0 0 0 0);
   white-space: nowrap;
+}
+
+@media (max-width: 640px) {
+  .profile-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .avatar-col {
+    display: grid;
+    grid-template-columns: 6rem minmax(0, 1fr);
+    gap: 0.75rem 1rem;
+    align-items: start;
+  }
+
+  .avatar {
+    width: 6rem;
+    height: 6rem;
+  }
+
+  .avatar-placeholder {
+    font-size: 2.75rem;
+  }
+
+  .public-link {
+    grid-column: 1 / -1;
+  }
+
+  .avatar-large {
+    width: 8rem;
+    height: 8rem;
+  }
 }

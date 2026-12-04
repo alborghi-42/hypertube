@@ -1,29 +1,40 @@
-<section class="profile-card">
+<section class="profile-page">
   @if (profileResource.isLoading()) {
-    <p>{{ 'userProfile.loading' | transloco }}</p>
+    <p class="status" aria-live="polite">{{ 'userProfile.loading' | transloco }}</p>
   } @else if (notFound()) {
-    <h1>{{ 'userProfile.notFoundTitle' | transloco }}</h1>
-    <p>{{ 'userProfile.notFoundBody' | transloco: { username: username() } }}</p>
+    <div class="status-block">
+      <h1>{{ 'userProfile.notFoundTitle' | transloco: { username: username() } }}</h1>
+      <p>{{ 'userProfile.notFoundBody' | transloco }}</p>
+      <a class="text-link" routerLink="/">{{ 'userProfile.backToLibrary' | transloco }}</a>
+    </div>
   } @else if (profileResource.error()) {
-    <p class="form-error" role="alert">{{ 'userProfile.loadFailed' | transloco }}</p>
+    <div class="status-block error" role="alert">
+      <h1>{{ 'userProfile.loadFailed' | transloco }}</h1>
+      <button type="button" class="secondary" (click)="profileResource.reload()">
+        {{ 'common.retry' | transloco }}
+      </button>
+    </div>
   } @else if (profile(); as user) {
-    <div class="avatar-row">
+    <!-- A member's portrait card: the picture framed like a film still, the name as its caption. -->
+    <div class="member">
       @if (user.avatar_url; as src) {
         <img
-          class="avatar"
+          class="avatar avatar-large"
           [src]="src"
           [alt]="'userProfile.pictureAlt' | transloco: { username: user.username }"
-          width="96"
-          height="96"
+          width="160"
+          height="160"
         />
       } @else {
-        <span class="avatar avatar-placeholder" aria-hidden="true">{{
+        <span class="avatar avatar-large avatar-placeholder" aria-hidden="true">{{
           user.username.charAt(0).toUpperCase()
         }}</span>
       }
-      <div>
+      <div class="member-text">
         <h1>{{ user.username }}</h1>
-        <p class="public-link">{{ user.first_name }} {{ user.last_name }}</p>
+        @if (user.first_name || user.last_name) {
+          <p class="full-name">{{ user.first_name }} {{ user.last_name }}</p>
+        }
       </div>
     </div>
     @if (isSelf()) {

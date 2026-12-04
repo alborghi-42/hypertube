@@ -21,8 +21,15 @@ export function controlError(control: AbstractControl): Message | null {
     return msg('validation.minlength', { length: errors['minlength'].requiredLength });
   if (errors['maxlength'])
     return msg('validation.maxlength', { length: errors['maxlength'].requiredLength });
-  if (errors['pattern']) return msg('validation.pattern');
+  if (errors['pattern']) return patternMessage(String(errors['pattern'].requiredPattern ?? ''));
   return msg('validation.invalid');
+}
+
+/** Says which characters are expected instead of a bare "invalid format" (see validation.ts). */
+function patternMessage(pattern: string): Message {
+  if (pattern.includes('\\p{L}')) return msg('validation.passwordPattern');
+  if (pattern.includes('A-Za-z0-9')) return msg('validation.usernamePattern');
+  return msg('validation.pattern');
 }
 
 /**

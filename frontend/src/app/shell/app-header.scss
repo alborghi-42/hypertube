@@ -82,6 +82,15 @@
 
 .link {
   border-color: transparent;
+  text-decoration: underline;
+  text-decoration-color: var(--ht-border-bold);
+  text-underline-offset: 0.25em;
+
+  &:hover,
+  &:focus-visible {
+    border-color: transparent;
+    text-decoration-color: var(--ht-accent);
+  }
 }
 
 .button,

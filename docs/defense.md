@@ -149,6 +149,15 @@ at `/api/v1` (reason in `api.md`). `scripts/api-demo.sh` asserts, in order:
 RESTful evidence: see "Why it is RESTful" in `api.md` (nouns + HTTP verbs, 201 + `Location`,
 204, 401/403/404/405 semantics, stateless bearer auth, uniform JSON errors).
 
+## 6. Bonus (IV)
+
+| Bonus | How to demonstrate | Expected |
+| --- | --- | --- |
+| Stream via the MediaStream / Media Source Extensions API | play *The Immigrant* (mkv, converted on the fly) or pick 360p/480p/720p in the player's quality menu; DevTools > Elements on the `<video>` | `data-stream="mse"` and a `blob:` src: the player `fetch()`es the fragmented MP4 and appends it to a `MediaSource` SourceBuffer (`frontend/src/app/media/player/mse-stream.ts`), reading the codecs from the init segment, reading ahead at most 90 s and freeing what was played. Seek past the buffer (e.g. to 10:00): a new `?t=600` stream is appended on the film's timeline (`timestampOffset`), so the seek bar and subtitles stay right. Films the browser plays natively (mp4/webm) keep `data-stream="native"` and plain Range requests |
+| Several video resolutions | player quality menu | `?quality=720p\|480p\|360p` downscaled live |
+| More OAuth strategies | `/login` | 42, GitHub, Google, plus any OIDC provider from env |
+| More API routes | `make api-demo` steps "Library" | add/delete movies, search, watch history |
+
 ## Known gaps (check before the defense)
 
 - **Subtitles** come from two sources (`internal/media/subtitles.go`): the `.srt` files an

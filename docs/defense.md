@@ -63,7 +63,7 @@ curl -s https://archive.org/metadata/the-immigrant-1917-directed-by-charlie-chap
 ```
 
 The `_archive.torrent` itself was parsed and lists only the two mkv, the jpgs and the metadata
-files. archive.org torrents carry web seeds, so they download even with no peers.
+files. archive.org torrents also list web seeds, but the app drops them (anacrolix/torrent cannot use them without crashing, see `dropArchiveWebSeeds`): downloads need BitTorrent peers, which popular archive.org films have.
 
 **Demo of the conversion**: log in, search `immigrant directed chaplin`, open the film and press
 play. The backend log shows the download starting and an ffmpeg process; the player receives a

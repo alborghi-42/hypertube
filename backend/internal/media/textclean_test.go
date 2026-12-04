@@ -29,13 +29,10 @@ func TestParseArchiveRuntime(t *testing.T) {
 	}
 }
 
-func TestFixArchiveWebSeeds(t *testing.T) {
-	mi := &metainfo.MetaInfo{UrlList: []string{"http://ia600502.us.archive.org/11/items", "https://x/items/", ""}}
-	fixArchiveWebSeeds(mi)
-	want := []string{"http://ia600502.us.archive.org/11/items/", "https://x/items/", ""}
-	for i := range want {
-		if mi.UrlList[i] != want[i] {
-			t.Fatalf("UrlList = %q, want %q", mi.UrlList, want)
-		}
+func TestDropArchiveWebSeeds(t *testing.T) {
+	mi := &metainfo.MetaInfo{UrlList: []string{"http://ia600502.us.archive.org/11/items"}}
+	dropArchiveWebSeeds(mi)
+	if len(mi.UrlList) != 0 {
+		t.Fatalf("UrlList = %q, want none", mi.UrlList)
 	}
 }

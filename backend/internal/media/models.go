@@ -93,12 +93,12 @@ type commentRequest struct {
 // archive.org API payloads.
 
 type archiveItem struct {
-	Identifier  string `json:"identifier"`
-	Title       string `json:"title"`
-	Description string `json:"description"`
-	Creator     string `json:"creator"`
-	Date        string `json:"date"`
-	PublicDate  string `json:"publicdate"`
+	Identifier  archiveFirst      `json:"identifier"`
+	Title       archiveFirst      `json:"title"`
+	Description archiveParagraphs `json:"description"`
+	Creator     archiveList       `json:"creator"`
+	Date        archiveFirst      `json:"date"`
+	PublicDate  archiveFirst      `json:"publicdate"`
 }
 
 type archiveResponse struct {
@@ -119,13 +119,13 @@ type archiveMetadata struct {
 	Files      []archiveMetadataFile `json:"files"`
 	CreatedStr string                `json:"created_str"`
 	Metadata   struct {
-		Title       string `json:"title"`
-		Description string `json:"description"`
-		Creator     string `json:"creator"`
-		Date        string `json:"date"`
-		PublicDate  string `json:"publicdate"`
-		Identifier  string `json:"identifier"`
-		Runtime     string `json:"runtime"`
+		Title       archiveFirst      `json:"title"`
+		Description archiveParagraphs `json:"description"`
+		Creator     archiveList       `json:"creator"`
+		Date        archiveFirst      `json:"date"`
+		PublicDate  archiveFirst      `json:"publicdate"`
+		Identifier  archiveFirst      `json:"identifier"`
+		Runtime     archiveFirst      `json:"runtime"`
 	} `json:"metadata"`
 }
 

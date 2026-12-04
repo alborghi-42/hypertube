@@ -184,7 +184,8 @@ export class Browse {
   constructor() {
     // Accumulate docs as each page loads.
     effect(() => {
-      const newDocs = this.mediaResource.value();
+      // value() throws in the error state; the template shows mediaResource.error().
+      const newDocs = this.mediaResource.hasValue() ? this.mediaResource.value() : undefined;
       if (newDocs === undefined) return;
 
       this.preloadThumbnails(newDocs);

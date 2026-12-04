@@ -54,7 +54,9 @@ export class MediaComments {
     loader: ({ params }) => this.api.list(params.mediaId),
   });
 
-  readonly comments = computed(() => this.commentsResource.value() ?? []);
+  readonly comments = computed(() =>
+    this.commentsResource.hasValue() ? this.commentsResource.value() : [],
+  );
   readonly canPost = computed(() => !this.busy() && isValidComment(this.draft()));
   readonly canSaveEdit = computed(() => !this.busy() && isValidComment(this.editDraft()));
 

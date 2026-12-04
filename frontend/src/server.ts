@@ -12,9 +12,23 @@ const browserDistFolder = join(import.meta.dirname, '../browser');
 // Public path prefix, matching the --base-href the browser app was built with.
 const basePath = (process.env['BASE_PATH'] || '').replace(/\/+$/, '');
 
+/**
+ * Hosts the SSR engine renders for (Angular rejects any other Host / X-Forwarded-Host, against
+ * SSRF): local development plus the public origin. NG_ALLOWED_HOSTS, when set, replaces this list.
+ */
+function allowedHosts(): string[] {
+  const hosts = ['localhost', '127.0.0.1'];
+  const publicUrl = process.env['PUBLIC_URL'];
+  if (publicUrl && URL.canParse(publicUrl)) {
+    hosts.push(new URL(publicUrl).hostname);
+  }
+  return hosts;
+}
+
 const app = express();
 // Requests come through the Go backend and the 42 portal, which set X-Forwarded-*.
 const angularApp = new AngularNodeAppEngine({
+  allowedHosts: allowedHosts(),
   trustProxyHeaders: [
     'x-forwarded-for',
     'x-forwarded-host',

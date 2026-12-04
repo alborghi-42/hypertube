@@ -28,7 +28,7 @@ func NewArchiveOrg(omdbKey string, log *slog.Logger) *ArchiveOrg {
 	return &ArchiveOrg{omdbKey: omdbKey, log: log}
 }
 
-func (a *ArchiveOrg) ID() string { return "archive.org" }
+func (a *ArchiveOrg) ID() string { return archiveProvider }
 
 func thumbnailURL(id string) string {
 	return fmt.Sprintf("https://archive.org/services/img/%s?size=200", id)

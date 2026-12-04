@@ -49,9 +49,10 @@ export class AuthService {
     if (known !== undefined) {
       return Promise.resolve(known);
     }
-    this.pending ??= firstValueFrom(this.http.get<AuthUser>(`${AUTH_API}/me`))
+    // /session answers 200 with user null when logged out (no 401 in the console).
+    this.pending ??= firstValueFrom(this.http.get<{ user: AuthUser | null }>(`${AUTH_API}/session`))
       .then(
-        (user) => {
+        ({ user }) => {
           this.state.set(user);
           return user;
         },

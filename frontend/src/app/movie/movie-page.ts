@@ -6,6 +6,7 @@ import {
   computed,
   inject,
   resource,
+  signal,
 } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, RouterLink } from '@angular/router';
@@ -15,7 +16,7 @@ import { MediaComments } from '../media/comments/media-comments';
 import { MediaApi } from '../media/media-api';
 import { MediaPlayer } from '../media/player/media-player';
 import { LanguageService } from '../shell/language.service';
-import { usableCover } from '../media/cover';
+import { providerName, tintOf, usableCover } from '../media/cover';
 
 /**
  * Movie page, `/movie/:provider/:externalId`: details, player and comments of one film.
@@ -41,6 +42,9 @@ export class MoviePage {
   readonly provider = computed(() => this.params().get('provider') ?? '');
   readonly externalId = computed(() => this.params().get('externalId') ?? '');
 
+  /** Cover URL that failed to load: the title card underneath stays visible. */
+  readonly brokenCover = signal('');
+
   readonly details = resource({
     params: () =>
       this.isBrowser && this.provider() && this.externalId()
@@ -58,6 +62,7 @@ export class MoviePage {
     return {
       id: d.id ?? '',
       title,
+      tint: tintOf(title),
       summary: d.description?.trim() ?? '',
       cover: usableCover(d.poster_url) || usableCover(d.thumbnail_url),
       year: d.year?.trim() || /^(\d{4})/.exec(d.date ?? '')?.[1] || '',
@@ -72,6 +77,14 @@ export class MoviePage {
       cast: d.actors ?? [],
       creator: d.creator?.trim() ?? '',
       sourceUrl: sourceUrl(this.provider(), this.externalId()),
+      sourceName: providerName(this.provider()),
+      hasCredits:
+        (d.directors?.length ?? 0) +
+          (d.writers?.length ?? 0) +
+          (d.actors?.length ?? 0) >
+          0 ||
+        !!d.production?.trim() ||
+        !!d.creator?.trim(),
     };
   });
 

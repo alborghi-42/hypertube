@@ -58,6 +58,10 @@ export class MediaPlayer {
   readonly provider = input.required<string>();
   /** Backdrop shown behind the play button before playback starts. */
   readonly poster = input('');
+  /** Film title, named on the play button for screen readers. */
+  readonly filmTitle = input('');
+  /** Human-readable length ("1 h 23 min"), shown under the play button; '' hides it. */
+  readonly lengthLabel = input('');
   /** Film length in seconds (0 = unknown): the seek bar of an MSE stream spans it. */
   readonly duration = input(0);
 

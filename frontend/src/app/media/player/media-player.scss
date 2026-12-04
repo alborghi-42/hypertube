@@ -6,7 +6,7 @@
 
 .player-wrap {
   border-radius: var(--ht-radius-frame);
-  box-shadow: 0 0 0 1px var(--ht-border);
+  box-shadow: 0 0 0 1px #1f2f42;
   overflow: hidden;
   background: #000;
 }
@@ -19,28 +19,36 @@
   background: #000;
 }
 
+/*
+ * Before playback the screen shows an intertitle: the same double-ruled,
+ * diamond-capped frame as the library's title card, over the dimmed cover.
+ */
 .player-start {
   position: relative;
   width: 100%;
   aspect-ratio: 16 / 9;
   display: grid;
-  place-content: center;
-  justify-items: center;
-  gap: 0.6rem;
+  place-items: center;
   border: 0;
   padding: 0;
   overflow: hidden;
-  background: radial-gradient(ellipse 70% 80% at 50% 45%, #1d3047 0%, #05090e 90%);
+  background:
+    var(--ht-grain),
+    radial-gradient(ellipse 70% 80% at 50% 45%, #1d3047 0%, #05090e 90%);
+  background-size:
+    160px 160px,
+    100% 100%;
   color: var(--ht-text-0);
   cursor: pointer;
 
   &:focus-visible {
-    outline: 2px solid var(--ht-accent);
-    outline-offset: -2px;
+    outline: 3px solid var(--ht-accent);
+    outline-offset: -3px;
   }
 
-  &:hover .play-icon {
-    transform: scale(1.08);
+  &:hover .play-icon,
+  &:focus-visible .play-icon {
+    background: #f6b860;
   }
 }
 
@@ -50,21 +58,48 @@
   width: 100%;
   height: 100%;
   object-fit: cover;
-  opacity: 0.4;
-  filter: blur(2px) grayscale(0.3);
+  opacity: 0.35;
+  filter: blur(3px) grayscale(0.4);
+}
+
+.start-frame {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: 0.35rem;
+  padding: clamp(1rem, 3vw, 1.75rem) clamp(1.5rem, 5vw, 3rem);
+  border: 1px solid rgb(236 229 211 / 0.45);
+  background: rgb(5 9 14 / 0.62);
+  box-shadow:
+    inset 0 0 0 5px rgb(5 9 14 / 0.62),
+    inset 0 0 0 6px rgb(236 229 211 / 0.3);
+
+  &::before,
+  &::after {
+    content: '';
+    position: absolute;
+    left: 50%;
+    width: 8px;
+    height: 8px;
+    background: var(--ht-accent);
+    transform: translateX(-50%) rotate(45deg);
+  }
+
+  &::before {
+    top: -4.5px;
+  }
+
+  &::after {
+    bottom: -4.5px;
+  }
 }
 
 .play-icon {
   position: relative;
-  width: 64px;
-  height: 64px;
+  width: clamp(48px, 7vw, 68px);
+  height: clamp(48px, 7vw, 68px);
   border-radius: 50%;
   background: var(--ht-accent);
-  /* Thin outer ring, like the circles of a film-leader countdown. */
-  box-shadow:
-    0 0 0 6px rgb(5 9 14 / 0.55),
-    0 0 0 7px rgb(236 229 211 / 0.55);
-  transition: transform var(--ht-transition-fast);
 
   &::after {
     content: '';
@@ -73,17 +108,23 @@
     left: 54%;
     transform: translate(-50%, -50%);
     border-style: solid;
-    border-width: 12px 0 12px 20px;
+    border-width: 0.75rem 0 0.75rem 1.25rem;
     border-color: transparent transparent transparent var(--ht-on-accent);
   }
 }
 
 .play-label {
-  position: relative;
-  margin-top: 0.5rem;
+  margin-top: 0.4rem;
   font-family: var(--ht-font-display);
-  font-size: var(--ht-step-1);
-  text-shadow: 0 1px 8px rgb(0 0 0 / 0.8);
+  font-size: var(--ht-step-2);
+  line-height: 1;
+}
+
+.play-length {
+  font-style: italic;
+  font-size: 0.95rem;
+  color: var(--ht-text-1);
+  font-variant-numeric: lining-nums;
 }
 
 .player-state {
@@ -97,7 +138,7 @@
   text-align: center;
   background: radial-gradient(ellipse 70% 80% at 50% 45%, #16263a 0%, #05090e 90%);
 
-  h3 {
+  h2 {
     margin: 0;
     font-family: var(--ht-font-display);
     font-weight: 400;
@@ -142,9 +183,14 @@
 
 .player-note {
   margin: 0;
+  max-width: 70ch;
   font-style: italic;
   font-size: 0.95rem;
-  color: var(--ht-text-2);
+  color: var(--ht-text-1);
+
+  &.warn {
+    color: var(--ht-accent);
+  }
 }
 
 .player-bar {
@@ -177,6 +223,22 @@
       outline: 2px solid var(--ht-accent);
       outline-offset: 1px;
     }
+  }
+}
+
+/* Phones: the frame must not fill a 200px-tall screen. */
+@media (max-width: 480px) {
+  .start-frame {
+    padding: 0.6rem 1.4rem;
+  }
+
+  .play-label {
+    margin-top: 0.2rem;
+    font-size: var(--ht-step-1);
+  }
+
+  .play-length {
+    font-size: 0.85rem;
   }
 }
 

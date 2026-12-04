@@ -1,118 +1,138 @@
-<div class="movie-shell">
-  <a class="back-link" routerLink="/">{{ 'movie.back' | transloco }}</a>
+@if (movie(); as m) {
+  <article class="movie">
+    <!-- The screen: a darkened band where the title hangs over the player. -->
+    <section class="screen" aria-labelledby="movie-title">
+      <div class="screen-inner">
+        <a class="back-link" routerLink="/">{{ 'movie.back' | transloco }}</a>
 
-  @if (movie(); as m) {
-    <article class="movie">
-      <header class="movie-head">
-        @if (m.cover) {
-          <img
-            class="cover"
-            [src]="m.cover"
-            [alt]="'movie.coverAlt' | transloco: { title: m.title }"
-          />
-        } @else {
-          <span class="cover title-card" aria-hidden="true">
-            <span>{{ m.title }}</span>
-          </span>
-        }
-        <div class="head-text">
-          <h1>{{ m.title }}</h1>
+        <header class="marquee">
+          <h1 id="movie-title">{{ m.title }}</h1>
           <p class="facts">
-            <span>{{ m.year || ('movie.unknownYear' | transloco) }}</span>
-            <span>{{ m.length || ('movie.unknownLength' | transloco) }}</span>
-            <span
-              class="rating"
-              [class.unrated]="m.rating === null"
-              [attr.aria-label]="
-                m.rating === null
-                  ? ('movie.noRating' | transloco)
-                  : ('movie.ratingAria' | transloco: { rating: m.rating })
-              "
-            >
-              {{
-                m.rating === null
-                  ? ('movie.noRating' | transloco)
-                  : ('movie.rating' | transloco: { rating: m.rating.toFixed(1) })
-              }}
-            </span>
+            @if (m.year) {
+              <span>{{ m.year }}</span>
+            }
+            @if (m.length) {
+              <span>{{ m.length }}</span>
+            }
+            @if (m.rating !== null) {
+              <span class="rating">{{
+                'movie.rating' | transloco: { rating: m.rating.toFixed(1) }
+              }}</span>
+            }
+            @if (m.genres.length) {
+              <span class="genres">{{ m.genres.join(', ') }}</span>
+            }
           </p>
-          @if (m.genres.length) {
-            <ul class="genres" [attr.aria-label]="'movie.genres' | transloco">
-              @for (genre of m.genres; track genre) {
-                <li>{{ genre }}</li>
-              }
-            </ul>
-          }
-          <p class="summary">{{ m.summary || ('movie.noSummary' | transloco) }}</p>
-        </div>
-      </header>
+        </header>
 
-      <app-media-player
-        [externalId]="externalId()"
-        [provider]="provider()"
-        [poster]="m.cover"
-        [duration]="m.durationSeconds"
-      />
+        <app-media-player
+          class="screen-player"
+          [externalId]="externalId()"
+          [provider]="provider()"
+          [poster]="m.cover"
+          [duration]="m.durationSeconds"
+          [filmTitle]="m.title"
+          [lengthLabel]="m.length"
+        />
+      </div>
+    </section>
 
-      <section class="credits" [attr.aria-label]="'movie.credits' | transloco">
-        <h2>{{ 'movie.credits' | transloco }}</h2>
-        <dl>
-          <div>
-            <dt>{{ 'movie.director' | transloco }}</dt>
-            <dd>{{ m.directors.join(', ') || ('movie.unknown' | transloco) }}</dd>
-          </div>
-          <div>
-            <dt>{{ 'movie.production' | transloco }}</dt>
-            <dd>{{ m.production || ('movie.unknown' | transloco) }}</dd>
-          </div>
-          <div>
-            <dt>{{ 'movie.writers' | transloco }}</dt>
-            <dd>{{ m.writers.join(', ') || ('movie.unknown' | transloco) }}</dd>
-          </div>
-          <div>
-            <dt>{{ 'movie.cast' | transloco }}</dt>
-            <dd>{{ m.cast.join(', ') || ('movie.unknown' | transloco) }}</dd>
-          </div>
-          @if (m.creator) {
-            <div>
-              <dt>{{ 'movie.sourceCredit' | transloco }}</dt>
-              <dd>{{ m.creator }}</dd>
-            </div>
-          }
-        </dl>
-        <p class="links">
-          @if (m.imdbId) {
-            <a
-              [href]="'https://www.imdb.com/title/' + m.imdbId + '/'"
-              target="_blank"
-              rel="noopener noreferrer"
-              >{{ 'movie.openImdb' | transloco }}</a
-            >
-          }
-          <a [href]="m.sourceUrl" target="_blank" rel="noopener noreferrer">{{
-            'movie.openSource' | transloco: { provider: provider() }
-          }}</a>
-        </p>
+    <div class="details">
+      <section class="about" [attr.aria-label]="'movie.about' | transloco">
+        <p class="summary">{{ m.summary || ('movie.noSummary' | transloco) }}</p>
+        @if (m.id) {
+          <app-media-comments [mediaId]="m.id" />
+        }
       </section>
 
-      @if (m.id) {
-        <section class="comments">
-          <app-media-comments [mediaId]="m.id" />
+      <aside class="sidebar">
+        <div class="cover">
+          <span class="title-card ht-title-card" [attr.data-tint]="m.tint" aria-hidden="true">
+            <span>{{ m.title }}</span>
+          </span>
+          @if (m.cover && brokenCover() !== m.cover) {
+            <img
+              [src]="m.cover"
+              [alt]="'movie.coverAlt' | transloco: { title: m.title }"
+              (error)="brokenCover.set(m.cover)"
+            />
+          }
+        </div>
+
+        <section class="credits" aria-labelledby="credits-title">
+          <h2 id="credits-title">{{ 'movie.credits' | transloco }}</h2>
+          @if (m.hasCredits) {
+            <dl>
+              @if (m.directors.length) {
+                <div>
+                  <dt>{{ 'movie.director' | transloco }}</dt>
+                  <dd>{{ m.directors.join(', ') }}</dd>
+                </div>
+              }
+              @if (m.cast.length) {
+                <div>
+                  <dt>{{ 'movie.cast' | transloco }}</dt>
+                  <dd>{{ m.cast.join(', ') }}</dd>
+                </div>
+              }
+              @if (m.writers.length) {
+                <div>
+                  <dt>{{ 'movie.writers' | transloco }}</dt>
+                  <dd>{{ m.writers.join(', ') }}</dd>
+                </div>
+              }
+              @if (m.production) {
+                <div>
+                  <dt>{{ 'movie.production' | transloco }}</dt>
+                  <dd>{{ m.production }}</dd>
+                </div>
+              }
+              @if (m.creator) {
+                <div>
+                  <dt>{{ 'movie.sourceCredit' | transloco: { source: m.sourceName } }}</dt>
+                  <dd>{{ m.creator }}</dd>
+                </div>
+              }
+            </dl>
+          } @else {
+            <p class="no-credits">{{ 'movie.noCredits' | transloco }}</p>
+          }
         </section>
-      }
-    </article>
-  } @else if (details.error()) {
-    <div class="state error" aria-live="assertive">
-      <h1>{{ 'movie.errorTitle' | transloco }}</h1>
-      <p>{{ 'movie.errorBody' | transloco }}</p>
-      <button type="button" class="retry-btn" (click)="details.reload()">
-        {{ 'common.retry' | transloco }}
+
+        <ul class="links">
+          <li>
+            <a [href]="m.sourceUrl" target="_blank" rel="noopener noreferrer">{{
+              'movie.openSource' | transloco: { source: m.sourceName }
+            }}</a>
+          </li>
+          @if (m.imdbId) {
+            <li>
+              <a
+                [href]="'https://www.imdb.com/title/' + m.imdbId + '/'"
+                target="_blank"
+                rel="noopener noreferrer"
+                >{{ 'movie.openImdb' | transloco }}</a
+              >
+            </li>
+          }
+        </ul>
+      </aside>
+    </div>
+  </article>
+} @else if (details.error()) {
+  <div class="state error" aria-live="assertive">
+    <h1>{{ 'movie.errorTitle' | transloco }}</h1>
+    <p>{{ 'movie.errorBody' | transloco }}</p>
+    <div class="state-actions">
+      <button type="button" class="action-btn" (click)="details.reload()">
+        {{ 'movie.retry' | transloco }}
       </button>
+      <a class="back-link" routerLink="/">{{ 'movie.back' | transloco }}</a>
     </div>
-  } @else {
-    <div class="state" aria-live="polite">
-      <span class="loader" aria-hidden="true"></span>
-      <p>{{ 'movie.loading' | transloco }}</p>
-    </div>
-  }
-</div>
+  </div>
+} @else {
+  <div class="state" aria-live="polite">
+    <span class="loader" aria-hidden="true"></span>
+    <p>{{ 'movie.loading' | transloco }}</p>
+  </div>
+}

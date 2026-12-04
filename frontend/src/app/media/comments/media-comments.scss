@@ -20,6 +20,8 @@
   h3 {
     margin: 0;
     font-family: var(--ht-font-display);
+    font-weight: 400;
+    font-size: var(--ht-step-1);
     color: var(--ht-text-0);
   }
 }
@@ -27,16 +29,22 @@
 textarea {
   width: 100%;
   box-sizing: border-box;
-  padding: 0.6rem;
+  padding: 0.6rem 0.75rem;
   border: 1px solid var(--ht-border);
   border-radius: var(--ht-radius-sm);
   background: var(--ht-bg-1);
   color: var(--ht-text-0);
   font: inherit;
+  line-height: 1.5;
   resize: vertical;
 
-  &:focus {
-    outline: none;
+  &::placeholder {
+    color: var(--ht-text-2);
+    font-style: italic;
+    opacity: 1;
+  }
+
+  &:focus-visible {
     border-color: var(--ht-accent);
   }
 }
@@ -50,8 +58,10 @@ button {
   font: inherit;
   cursor: pointer;
 
+  color: var(--ht-text-0);
+
   &:hover:not(:disabled) {
-    color: var(--ht-text-0);
+    color: var(--ht-accent);
     border-color: var(--ht-accent);
   }
 
@@ -72,11 +82,12 @@ button {
 
 .comment-counter {
   margin-right: auto;
-  font-family: var(--ht-font-mono);
+  font-size: 0.9rem;
+  font-variant-numeric: lining-nums tabular-nums;
   color: var(--ht-text-2);
 
   &.over {
-    color: oklch(0.65 0.2 25);
+    color: var(--ht-danger);
   }
 }
 
@@ -90,22 +101,25 @@ button {
 }
 
 .comment {
-  padding: 0.7rem;
-  border: 1px solid var(--ht-border);
-  border-radius: var(--ht-radius-sm);
+  padding: 0.25rem 0 0.25rem 1rem;
+  border-left: 2px solid var(--ht-border-bold);
 }
 
 .comment-meta {
   display: flex;
-  gap: 0.6rem;
-  margin: 0 0 0.3rem;
-  font-family: var(--ht-font-mono);
-  font-size: 0.85em;
+  flex-wrap: wrap;
+  gap: 0.2rem 0.75rem;
+  margin: 0 0 0.25rem;
+  font-size: 0.9rem;
+  font-style: italic;
   color: var(--ht-text-2);
 }
 
 .comment-author {
+  font-style: normal;
+  font-weight: 600;
   color: var(--ht-accent);
+  text-underline-offset: 0.2em;
 }
 
 .comment-content {
@@ -117,10 +131,11 @@ button {
 
 .comment-status {
   margin: 0;
+  font-style: italic;
   color: var(--ht-text-2);
 }
 
 .comment-error {
   margin: 0;
-  color: oklch(0.65 0.2 25);
+  color: var(--ht-danger);
 }

@@ -1,34 +1,62 @@
-/* Global design tokens (ported from the Clashboard theme the Hypertube page used). */
+/*
+ * Global design tokens.
+ *
+ * The palette borrows from silent-film tinting: night scenes were dyed blue,
+ * lamplit interiors amber, fire carmine. Text is the warm silver of a print's
+ * highlights. Limelight (a 1930s marquee face) is reserved for the brand and
+ * headings; Newsreader carries everything else.
+ */
 :root {
   color-scheme: dark;
 
-  --ht-bg-0: oklch(17.39% 0.005 258.8);
-  --ht-bg-1: oklch(23.77% 0.005 258.8);
-  --ht-text-0: oklch(97.28% 0.003 258.8);
-  --ht-text-1: oklch(70.08% 0.009 258.8);
-  --ht-text-2: oklch(53.26% 0.011 258.8);
-  --ht-accent: oklch(69.83% 0.17 165.4);
-  --ht-accent-soft: oklch(69.83% 0.17 165.4 / 0.08);
-  --ht-danger: oklch(62.8% 0.15 25.4);
-  --ht-warning: oklch(77% 0.15 85);
-  --ht-warning-soft: oklch(77% 0.15 85 / 0.1);
-  --ht-border: oklch(33.09% 0.01 258.8);
-  --ht-border-bold: oklch(40.42% 0.012 258.8);
+  /* Night tint: page, raised film stock, edges. */
+  --ht-bg-0: #0d1722;
+  --ht-bg-1: #16263a;
+  --ht-border: #2b4058;
+  --ht-border-bold: #4a6280;
 
-  --ht-font-display: 'Syne', sans-serif;
-  --ht-font-body: 'Outfit', system-ui, sans-serif;
-  --ht-font-mono: 'JetBrains Mono', monospace;
+  /* Silver print: body text, secondary, quiet. */
+  --ht-text-0: #ece5d3;
+  --ht-text-1: #c2c3bd;
+  --ht-text-2: #93a1b3;
+
+  /* Amber tint: the single accent. */
+  --ht-accent: #efa43c;
+  --ht-accent-soft: rgb(239 164 60 / 0.14);
+  --ht-on-accent: #1d1206;
+
+  /* Carmine tint: errors. */
+  --ht-danger: #e0675c;
+  --ht-warning: #efa43c;
+  --ht-warning-soft: rgb(239 164 60 / 0.1);
+
+  --ht-font-display: 'Limelight', 'Newsreader', Georgia, serif;
+  --ht-font-body: 'Newsreader', Georgia, 'Times New Roman', serif;
+
+  /* Modular scale, ratio 1.25 on a 17px body. */
+  --ht-step--1: 0.85rem;
+  --ht-step-0: 1.0625rem;
+  --ht-step-1: 1.33rem;
+  --ht-step-2: 1.66rem;
+  --ht-step-3: clamp(1.8rem, 3.5vw + 0.8rem, 2.6rem);
+  --ht-step-4: clamp(2.1rem, 5vw + 0.9rem, 3.9rem);
 
   --ht-space-xs: clamp(0.5rem, 0.4vw + 0.4rem, 0.75rem);
   --ht-space-sm: clamp(1rem, 0.8vw + 0.8rem, 1.5rem);
   --ht-space-md: clamp(2rem, 1.5vw + 1.5rem, 3rem);
-  --ht-space-lg: clamp(4rem, 3vw + 3rem, 6rem);
+  --ht-space-lg: clamp(3rem, 3vw + 2rem, 5rem);
 
+  /* Radii follow hierarchy: frames keep the slight round of a 35mm gate,
+     controls are nearly square, only the play button is round. */
   --ht-radius-sharp: 0px;
   --ht-radius-sm: 2px;
+  --ht-radius-frame: 4px;
 
   --ht-ease: cubic-bezier(0.19, 1, 0.22, 1);
   --ht-transition-fast: 0.2s var(--ht-ease);
+
+  /* Static film grain (inline SVG; CSP allows data: images). */
+  --ht-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.93 0 0 0 0 0.9 0 0 0 0 0.83 0 0 0 0.09 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E");
 }
 
 *,
@@ -37,9 +65,49 @@
   box-sizing: border-box;
 }
 
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
 body {
   margin: 0;
   background: var(--ht-bg-0);
   color: var(--ht-text-0);
   font-family: var(--ht-font-body);
+  font-size: var(--ht-step-0);
+  font-optical-sizing: auto;
+  line-height: 1.5;
+  font-variant-numeric: oldstyle-nums;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+}
+
+::selection {
+  background: var(--ht-accent);
+  color: var(--ht-on-accent);
+}
+
+/* One focus treatment everywhere: an amber ring, keyboard only. */
+:focus-visible {
+  outline: 2px solid var(--ht-accent);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }

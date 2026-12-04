@@ -1,21 +1,20 @@
 <div class="hypertube-shell">
-  <header class="hypertube-header">
-    <p class="status-line">{{ 'browse.statusLine' | transloco }}</p>
+  <header class="intertitle">
     <h1>{{ 'browse.title' | transloco }}</h1>
     <p class="subtitle">{{ 'browse.subtitle' | transloco }}</p>
-  </header>
 
-  <div class="search-area" role="search" [attr.aria-label]="'browse.searchRegion' | transloco">
-    <label class="sr-only" for="hypertube-search">{{ 'browse.searchLabel' | transloco }}</label>
-    <input
-      id="hypertube-search"
-      type="search"
-      [value]="searchQuery()"
-      (input)="onSearchInput($event)"
-      [placeholder]="'browse.searchPlaceholder' | transloco"
-      [attr.aria-label]="'browse.searchAria' | transloco"
-    />
-  </div>
+    <div class="search-area" role="search" [attr.aria-label]="'browse.searchRegion' | transloco">
+      <label class="sr-only" for="hypertube-search">{{ 'browse.searchLabel' | transloco }}</label>
+      <input
+        id="hypertube-search"
+        type="search"
+        [value]="searchQuery()"
+        (input)="onSearchInput($event)"
+        [placeholder]="'browse.searchPlaceholder' | transloco"
+        [attr.aria-label]="'browse.searchAria' | transloco"
+      />
+    </div>
+  </header>
 
   <form
     class="library-controls"
@@ -142,13 +141,20 @@
           "
           [routerLink]="['/movie', video.provider, video.id]"
         >
-          <div class="thumbnail" [style.--video-accent]="video.accent">
-            <img
-              class="thumb-image"
-              [src]="video.thumbnailUrl"
-              [alt]="video.title"
-              loading="lazy"
-            />
+          <div class="thumbnail">
+            @if (video.thumbnailUrl && !brokenThumbnails().has(video.thumbnailUrl)) {
+              <img
+                class="thumb-image"
+                [src]="video.thumbnailUrl"
+                [alt]="video.title"
+                loading="lazy"
+                (error)="onThumbnailError(video.thumbnailUrl)"
+              />
+            } @else {
+              <span class="title-card" aria-hidden="true">
+                <span>{{ video.title }}</span>
+              </span>
+            }
             @if (video.watched) {
               <span class="watched-badge" aria-hidden="true">{{
                 'browse.watched' | transloco

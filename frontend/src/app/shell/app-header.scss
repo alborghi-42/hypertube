@@ -1,7 +1,7 @@
 :host {
   display: block;
   border-bottom: 1px solid var(--ht-border);
-  background: var(--ht-bg-1);
+  background: var(--ht-bg-0);
 }
 
 .sr-only {
@@ -17,7 +17,7 @@
 .app-header {
   margin: 0 auto;
   width: min(1400px, 100%);
-  padding: 0.6rem var(--ht-space-sm);
+  padding: 0.7rem var(--ht-space-sm);
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -27,10 +27,10 @@
 
 .brand {
   font-family: var(--ht-font-display);
-  font-weight: 800;
-  font-size: 1.25rem;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
+  font-weight: 400;
+  font-size: 1.6rem;
+  line-height: 1;
+  letter-spacing: 0.02em;
   color: var(--ht-text-0);
   text-decoration: none;
 
@@ -58,7 +58,7 @@
   background: transparent;
   color: var(--ht-text-1);
   font: inherit;
-  font-size: 0.9rem;
+  font-size: 0.95rem;
   line-height: 1.2;
   text-decoration: none;
   cursor: pointer;
@@ -68,6 +68,10 @@
     color: var(--ht-text-0);
     border-color: var(--ht-accent);
   }
+}
+
+.button {
+  color: var(--ht-text-0);
 }
 
 .language {
@@ -95,11 +99,11 @@
   border: 1px solid var(--ht-border-bold);
   border-radius: 50%;
   overflow: hidden;
-  background: var(--ht-accent-soft);
+  background: var(--ht-bg-1);
   color: var(--ht-accent);
-  font-family: var(--ht-font-mono);
-  font-size: 0.8rem;
-  font-weight: 700;
+  font-size: 0.85rem;
+  font-weight: 600;
+  font-variant-numeric: lining-nums;
   text-decoration: none;
 
   &:hover,
@@ -121,7 +125,7 @@
   }
 
   .brand {
-    font-size: 1.05rem;
+    font-size: 1.3rem;
   }
 
   .actions {

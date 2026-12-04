@@ -15,6 +15,7 @@ import { MediaComments } from '../media/comments/media-comments';
 import { MediaApi } from '../media/media-api';
 import { MediaPlayer } from '../media/player/media-player';
 import { LanguageService } from '../shell/language.service';
+import { usableCover } from '../media/cover';
 
 /**
  * Movie page, `/movie/:provider/:externalId`: details, player and comments of one film.
@@ -57,7 +58,7 @@ export class MoviePage {
       id: d.id ?? '',
       title,
       summary: d.description?.trim() ?? '',
-      cover: d.poster_url?.trim() || d.thumbnail_url?.trim() || '',
+      cover: usableCover(d.poster_url) || usableCover(d.thumbnail_url),
       year: d.year?.trim() || /^(\d{4})/.exec(d.date ?? '')?.[1] || '',
       length: this.formatLength(d.duration_seconds),
       rating: typeof d.imdb_rating === 'number' && d.imdb_rating > 0 ? d.imdb_rating : null,

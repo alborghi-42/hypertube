@@ -227,8 +227,8 @@ func (a *ArchiveOrg) search(ctx context.Context, lucene, sortBy string, page, ro
 const maxTorrentSize = 16 << 20
 
 // TorrentSource fetches archive.org's generated <id>_archive.torrent. It
-// lists every file of the item (originals and derivatives) and carries
-// archive.org web seeds, so it downloads even with no other peers.
+// lists every file of the item (originals and derivatives); its web seeds
+// are dropped (see dropArchiveWebSeeds), so it downloads from peers.
 func (a *ArchiveOrg) TorrentSource(ctx context.Context, id string) (*TorrentSource, error) {
 	esc := url.PathEscape(id)
 	torrentURL := fmt.Sprintf("https://archive.org/download/%s/%s_archive.torrent", esc, esc)
@@ -248,5 +248,20 @@ func (a *ArchiveOrg) TorrentSource(ctx context.Context, id string) (*TorrentSour
 	if err != nil {
 		return nil, fmt.Errorf("parse archive.org torrent: %w", err)
 	}
+	dropArchiveWebSeeds(mi)
 	return &TorrentSource{MetaInfo: mi}, nil
+}
+
+// dropArchiveWebSeeds removes archive.org's web seeds
+// ("http://ia600502.us.archive.org/11/items", no trailing slash).
+// anacrolix/torrent cannot use them as listed: for a multi-file torrent it
+// rejects a seed without the trailing slash and logs "webseed URL does not
+// end with / and torrent is a directory" (a server warning on every play).
+// Adding the slash is not an option either: with live web seeds
+// anacrolix/torrent v1.61-v1.64 panics in updateWebseedRequests when a
+// torrent is dropped with web seed requests in flight (anacrolix/torrent
+// #1098), which takes the whole server down. Downloads use peers only, as
+// they did before.
+func dropArchiveWebSeeds(mi *metainfo.MetaInfo) {
+	mi.UrlList = nil
 }

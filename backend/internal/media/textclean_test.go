@@ -1,6 +1,10 @@
 package media
 
-import "testing"
+import (
+	"testing"
+
+	"github.com/anacrolix/torrent/metainfo"
+)
 
 func TestPlainText(t *testing.T) {
 	in := `<p style="margin:0px;"><span>Documental sobre la ciutat</span></p><p><span><br /></span></p><p><b><i>Documentary &amp; &quot;La Patum&quot;</i></b></p>`
@@ -22,5 +26,13 @@ func TestParseArchiveRuntime(t *testing.T) {
 	files := []archiveMetadataFile{{Name: "a.mp4", Length: "713.62"}, {Name: "b.ogv", Length: "850.13"}, {Name: "c.jpg", Length: "9999"}}
 	if got := archiveDuration("", files); got != 850.13 {
 		t.Errorf("archiveDuration = %v, want 850.13", got)
+	}
+}
+
+func TestDropArchiveWebSeeds(t *testing.T) {
+	mi := &metainfo.MetaInfo{UrlList: []string{"http://ia600502.us.archive.org/11/items"}}
+	dropArchiveWebSeeds(mi)
+	if len(mi.UrlList) != 0 {
+		t.Fatalf("UrlList = %q, want none", mi.UrlList)
 	}
 }

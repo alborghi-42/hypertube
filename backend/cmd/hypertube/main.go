@@ -34,7 +34,7 @@ import (
 // proxy config instead, so the reverse proxy is unused.
 func main() {
 	cfg := config.Load()
-	log := slog.New(slog.NewJSONHandler(os.Stdout, nil))
+	log := slog.New(cancelDemoter{slog.NewJSONHandler(os.Stdout, nil)})
 
 	ctx, stop := signal.NotifyContext(context.Background(), syscall.SIGINT, syscall.SIGTERM)
 	defer stop()

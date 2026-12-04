@@ -60,6 +60,7 @@ export class MoviePage {
       cover: d.poster_url?.trim() || d.thumbnail_url?.trim() || '',
       year: d.year?.trim() || /^(\d{4})/.exec(d.date ?? '')?.[1] || '',
       length: this.formatLength(d.duration_seconds),
+      durationSeconds: d.duration_seconds ?? 0,
       rating: typeof d.imdb_rating === 'number' && d.imdb_rating > 0 ? d.imdb_rating : null,
       imdbId: d.imdb_id?.trim() ?? '',
       genres: d.genres ?? [],

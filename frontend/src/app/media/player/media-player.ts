@@ -13,12 +13,14 @@ import {
   output,
   resource,
   signal,
+  untracked,
   viewChild,
 } from '@angular/core';
 import { TranslocoPipe } from '@jsverse/transloco';
 
 import { LanguageService } from '../../shell/language.service';
 import { MediaApi, type SubtitleTrack } from '../media-api';
+import { MseStream, mseSupported } from './mse-stream';
 
 /** Delays (ms) of the subtitle polls after play: the server fetches them in the background. */
 const SUBTITLE_POLLS = [4000, 12000, 30000];
@@ -31,6 +33,10 @@ const QUALITY_ORIGINAL = 'original';
  * which starts the torrent download if needed) and streams the returned URL. Browser only:
  * nothing is requested during SSR. Subtitle tracks (WebVTT) come with the play response and,
  * since the server fetches them in the background, from a few follow-up polls.
+ *
+ * Server-encoded streams (mkv conversion, downscaled renditions: fragmented MP4) are played
+ * through the Media Source Extensions API (MseStream) when the browser supports it; files the
+ * browser can read natively keep plain HTTP Range streaming on the element.
  */
 @Component({
   selector: 'app-media-player',
@@ -52,6 +58,8 @@ export class MediaPlayer {
   readonly provider = input.required<string>();
   /** Backdrop shown behind the play button before playback starts. */
   readonly poster = input('');
+  /** Film length in seconds (0 = unknown): the seek bar of an MSE stream spans it. */
+  readonly duration = input(0);
 
   /** Emitted once the backend accepted the play (it then counts the film as watched). */
   readonly started = output<void>();
@@ -149,9 +157,63 @@ export class MediaPlayer {
   private pendingSeek = 0;
   /** Seconds each TextTrack's cues are currently shifted by. */
   private cueShift = new WeakMap<TextTrack, number>();
+  /** The MediaSource pipeline of the current server-encoded stream, if any. */
+  private mse: MseStream | null = null;
+  /** URL currently attached to the element (natively or through MSE). */
+  private attachedUrl = '';
+  /** Set when MSE cannot play this stream: the element gets the URL directly. */
+  private readonly mseFallback = linkedSignal({
+    source: () => this.current()?.url,
+    computation: () => false,
+  });
+  /** True while the current stream is fed through Media Source Extensions. */
+  readonly usingMse = signal(false);
 
   constructor() {
-    inject(DestroyRef).onDestroy(() => this.stopPolling());
+    inject(DestroyRef).onDestroy(() => {
+      this.stopPolling();
+      this.detachMse();
+    });
+    // Attaches src() to the element: through a MediaSource for server-encoded streams,
+    // as the element's own src otherwise.
+    afterRenderEffect(() => {
+      const el = this.video()?.nativeElement;
+      const url = this.src();
+      const viaMse = this.serverSeek() && !this.mseFallback() && mseSupported();
+      if (el === undefined) {
+        this.detachMse();
+        this.attachedUrl = '';
+        return;
+      }
+      if (url === this.attachedUrl) {
+        return;
+      }
+      this.attachedUrl = url;
+      this.detachMse();
+      if (url === '') {
+        el.removeAttribute('src');
+        el.load();
+        return;
+      }
+      if (!viaMse) {
+        el.src = url;
+        return;
+      }
+      this.usingMse.set(true);
+      this.mse = new MseStream(
+        el,
+        url,
+        this.serverSeek() ? this.startAt() : 0,
+        untracked(this.duration),
+        {
+          failed: () => this.streamFailed.set(true),
+          fallback: () => {
+            this.attachedUrl = '';
+            this.mseFallback.set(true);
+          },
+        },
+      );
+    });
     // A <track default> added after the video started is not always activated by the
     // browser: show the default one, unless the user already picked a track.
     afterRenderEffect(() => {
@@ -169,6 +231,12 @@ export class MediaPlayer {
         track.mode = 'showing';
       }
     });
+  }
+
+  private detachMse(): void {
+    this.mse?.dispose();
+    this.mse = null;
+    this.usingMse.set(false);
   }
 
   start(): void {

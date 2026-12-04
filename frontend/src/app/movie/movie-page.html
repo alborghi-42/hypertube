@@ -42,7 +42,12 @@
         </div>
       </header>
 
-      <app-media-player [externalId]="externalId()" [provider]="provider()" [poster]="m.cover" />
+      <app-media-player
+        [externalId]="externalId()"
+        [provider]="provider()"
+        [poster]="m.cover"
+        [duration]="m.durationSeconds"
+      />
 
       <section class="credits" [attr.aria-label]="'movie.credits' | transloco">
         <h2>{{ 'movie.credits' | transloco }}</h2>

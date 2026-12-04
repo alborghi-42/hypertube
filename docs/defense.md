@@ -129,7 +129,7 @@ which streams the mp4 directly (Range requests, `206 Partial Content`).
 | Download starts on play, streams as soon as possible, non-blocking | play Carnival of Souls (not downloaded yet) | progress shown, playback starts before 100%; the rest of the site stays responsive meanwhile |
 | Saved once downloaded | play it again | starts immediately, no new download |
 | Erased after a month unwatched | `MEDIA_RETENTION` (default `720h`), hourly sweep in `internal/media/retention.go`; for the demo run with `MEDIA_RETENTION=2m` | after the sweep the film is back to not downloaded and its files are gone |
-| Subtitles (English, and user's language) | see "Known gaps" below | |
+| Subtitles (English, and user's language) | as a French or Italian user, play Carnival of Souls (archive.org, English); open the player's captions menu | an "English" track (the item's own `CarnivalOfSouls.asr.srt`, no credentials needed) plus the user's language when OpenSubtitles has it (needs `OPENSUBTITLES_*`). A film originally in the user's language gets only English. `GET /api/v1/movies/:id` lists the cached languages |
 | mkv converted on the fly | section 1, The Immigrant | plays in Firefox and Chrome |
 
 ## 5. API (III.4) — `make api-demo`
@@ -151,10 +151,13 @@ RESTful evidence: see "Why it is RESTful" in `api.md` (nouns + HTTP verbs, 201 +
 
 ## Known gaps (check before the defense)
 
-- **Subtitles are not implemented**: no subtitle source is wired (`backend/internal/publicapi/movies.go`
-  returns `subtitles: []`, nothing in `internal/media`). III.3 requires English subtitles when
-  available and the user's language when it differs. This is a mandatory item. archive.org torrents
-  often contain an `.srt` (Harakiri1919, Carnival of Souls `.asr.srt`), which is the cheapest source.
+- **Subtitles** come from two sources (`internal/media/subtitles.go`): the `.srt` files an
+  archive.org item publishes (most popular feature films have at least archive.org's own English
+  speech-recognition `.asr.srt`; no credentials), then OpenSubtitles for the languages still
+  missing. Without `OPENSUBTITLES_API_KEY` (+ username/password for downloads) the user's
+  language is only available when the archive.org item ships it, and publicdomaintorrents films
+  get no subtitles: set the OpenSubtitles credentials for the defense. The film's original
+  language comes from OMDb (`OMDB_API_KEY`), else archive.org's `language` metadata.
 - The film page (player, details, comments UI) was being reworked when this kit was written; recheck
   section 4 rows against the merged version.
 - publicdomaintorrents trackers date from 2005; a film from that source may find no peers and stall

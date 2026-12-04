@@ -8,7 +8,6 @@ import (
 	"path"
 	"path/filepath"
 	"sort"
-	"strings"
 	"sync"
 	"time"
 
@@ -22,13 +21,6 @@ var SubtitleLanguages = map[string]string{
 	"en": "English",
 	"fr": "Français",
 	"it": "Italiano",
-}
-
-// omdbLanguageCodes maps OMDb "Language" names to SubtitleLanguages codes.
-var omdbLanguageCodes = map[string]string{
-	"english": "en",
-	"french":  "fr",
-	"italian": "it",
 }
 
 // Subtitle is one WebVTT track available for a media item.
@@ -45,12 +37,11 @@ const (
 	subtitleMissTTL = 12 * time.Hour
 )
 
-// Subtitles fetches subtitles from OpenSubtitles in the background and
-// caches them as DATA_DIR/subtitles/<mediaId>/<lang>.vtt. The files are the
+// Subtitles fetches subtitles in the background and caches them as DATA_DIR/subtitles/<mediaId>/<lang>.vtt. The files are the
 // record: the list of a media item is the .vtt files in its directory.
 type Subtitles struct {
 	dir     string
-	os      *openSubtitles // nil: lookups disabled, cached files still served
+	os      *openSubtitles // nil: no OpenSubtitles lookups (archive.org items still get their own files)
 	omdbKey string
 	log     *slog.Logger
 
@@ -72,7 +63,7 @@ func NewSubtitles(dataDir string, cfg OpenSubtitlesConfig, omdbKey string, log *
 	if cfg.Enabled() {
 		s.os = newOpenSubtitles(cfg)
 	} else {
-		log.Warn("OPENSUBTITLES_API_KEY not set: subtitles disabled")
+		log.Warn("OPENSUBTITLES_API_KEY not set: subtitles only from the files of archive.org items")
 	}
 	return s
 }
@@ -146,7 +137,7 @@ func fileExists(p string) bool {
 // Ensure starts (at most one per media) a background fetch of the missing
 // tracks for m and userLang. It never blocks playback.
 func (s *Subtitles) Ensure(m Media, userLang string) {
-	if s == nil || s.os == nil || !validMediaID(m.ID) {
+	if s == nil || !validMediaID(m.ID) || (s.os == nil && m.Provider != archiveProvider) {
 		return
 	}
 	s.mu.Lock()
@@ -208,7 +199,22 @@ func (s *Subtitles) fetch(ctx context.Context, m Media, userLang string) {
 			imdbID = info.ImdbID
 		}
 		if len(info.Languages) > 0 {
-			original = omdbLanguageCodes[strings.ToLower(info.Languages[0])]
+			original = normalizeLanguage(info.Languages[0])
+		}
+	}
+
+	// archive.org items often publish an .srt (archive.org's own speech
+	// recognition at least): the first source, and the item's metadata
+	// language stands in for OMDb's.
+	var itemFiles map[string]archiveSubtitleFile
+	if m.Provider == archiveProvider {
+		var itemLang string
+		itemLang, itemFiles, err = archiveSubtitles(ctx, m.ExternalID)
+		if err != nil {
+			s.log.Warn("archive.org subtitle lookup failed", "media_id", m.ID, "error", err)
+		}
+		if original == "" {
+			original = itemLang
 		}
 	}
 
@@ -230,13 +236,31 @@ func (s *Subtitles) fetch(ctx context.Context, m Media, userLang string) {
 		missing = append(missing, lang)
 	}
 	s.mu.Unlock()
-	if len(missing) == 0 {
-		return
-	}
 
-	files, err := s.os.search(ctx, imdbID, m.Title, m.Year, missing)
-	if err != nil && !errors.Is(err, errOpenSubtitlesNoMatch) {
-		s.log.Warn("subtitle search failed", "media_id", m.ID, "error", err)
+	var still []string
+	for _, lang := range missing {
+		f, ok := itemFiles[lang]
+		if !ok {
+			still = append(still, lang)
+			continue
+		}
+		srt, err := archiveDownloadSubtitle(ctx, m.ExternalID, f.Name)
+		if err == nil {
+			err = s.store(m.ID, lang, srt, "archive.org")
+		}
+		if err != nil {
+			s.log.Warn("archive.org subtitle download failed", "media_id", m.ID, "lang", lang, "file", f.Name, "error", err)
+			still = append(still, lang)
+		}
+	}
+	missing = still
+
+	var files map[string]int
+	if len(missing) > 0 && s.os != nil {
+		files, err = s.os.search(ctx, imdbID, m.Title, m.Year, missing)
+		if err != nil && !errors.Is(err, errOpenSubtitlesNoMatch) {
+			s.log.Warn("subtitle search failed", "media_id", m.ID, "error", err)
+		}
 	}
 	for _, lang := range missing {
 		fileID, ok := files[lang]
@@ -248,20 +272,28 @@ func (s *Subtitles) fetch(ctx context.Context, m Media, userLang string) {
 	}
 }
 
+// save downloads an OpenSubtitles file and caches it.
 func (s *Subtitles) save(ctx context.Context, mediaID, lang string, fileID int) error {
 	srt, err := s.os.download(ctx, fileID)
 	if err == nil {
-		var vtt []byte
-		if vtt, err = SRTToVTT(srt); err == nil {
-			err = writeFileAtomic(filepath.Join(s.dir, mediaID), lang+".vtt", vtt)
-		}
+		err = s.store(mediaID, lang, srt, "opensubtitles")
 	}
 	if err != nil {
 		s.log.Warn("subtitle download failed", "media_id", mediaID, "lang", lang, "file_id", fileID, "error", err)
-		return err
 	}
-	s.log.Info("subtitle cached", "media_id", mediaID, "lang", lang)
-	return nil
+	return err
+}
+
+// store converts an SRT to WebVTT and caches it as the mediaID/lang track.
+func (s *Subtitles) store(mediaID, lang string, srt []byte, source string) error {
+	vtt, err := SRTToVTT(srt)
+	if err == nil {
+		err = writeFileAtomic(filepath.Join(s.dir, mediaID), lang+".vtt", vtt)
+	}
+	if err == nil {
+		s.log.Info("subtitle cached", "media_id", mediaID, "lang", lang, "source", source)
+	}
+	return err
 }
 
 // writeFileAtomic writes dir/name via a temp file + rename, so a reader

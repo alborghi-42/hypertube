@@ -25,6 +25,9 @@ as a single container image. Production: **42.bombatomica64.dev/hypertube** (int
   Range requests from the partial file.
 - **On-the-fly transcoding** — formats a browser cannot play (mkv, avi...) are converted with
   ffmpeg to fragmented MP4 while streaming, with a bounded number of concurrent conversions.
+- **Subtitles** — English, plus the user's language when the film is not originally in it, as
+  WebVTT tracks in the player. Sources: the `.srt` files of the archive.org item, then
+  OpenSubtitles (`OPENSUBTITLES_*`) for what is still missing.
 - **Comments** on each film.
 - **Retention** — downloads nobody watched for `MEDIA_RETENTION` (default 30 days) are deleted
   hourly and go back to the not-downloaded state.
@@ -117,7 +120,7 @@ each one). In compose, `.env` feeds both variable substitution and the backend's
 | `SMTP_USER` / `SMTP_PASSWORD` | empty | SMTP auth |
 | `SMTP_FROM` | `hypertube@localhost` | sender address |
 | `OMDB_API_KEY` | empty | optional OMDb enrichment |
-| `OPENSUBTITLES_API_KEY` | empty | OpenSubtitles consumer key; empty disables subtitles |
+| `OPENSUBTITLES_API_KEY` | empty | OpenSubtitles consumer key; empty = subtitles only from the `.srt` files of archive.org items |
 | `OPENSUBTITLES_USER_AGENT` | `Hypertube v1.0` | `User-Agent` sent to OpenSubtitles (the consumer's app name + version) |
 | `OPENSUBTITLES_USERNAME` / `OPENSUBTITLES_PASSWORD` | empty | opensubtitles.com account, logged in for the download endpoint |
 | `TORRENT_LISTEN_PORT` | `6881` | peer port, TCP+UDP; `0` = random |

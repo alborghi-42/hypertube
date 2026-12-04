@@ -10,6 +10,10 @@
             [src]="m.cover"
             [alt]="'movie.coverAlt' | transloco: { title: m.title }"
           />
+        } @else {
+          <span class="cover title-card" aria-hidden="true">
+            <span>{{ m.title }}</span>
+          </span>
         }
         <div class="head-text">
           <h1>{{ m.title }}</h1>
@@ -18,6 +22,7 @@
             <span>{{ m.length || ('movie.unknownLength' | transloco) }}</span>
             <span
               class="rating"
+              [class.unrated]="m.rating === null"
               [attr.aria-label]="
                 m.rating === null
                   ? ('movie.noRating' | transloco)

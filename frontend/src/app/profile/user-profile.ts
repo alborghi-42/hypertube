@@ -31,7 +31,9 @@ export class UserProfile {
     loader: ({ params }) => this.api.get(params.key),
   });
 
-  readonly profile = computed(() => this.profileResource.value() ?? null);
+  readonly profile = computed(() =>
+    this.profileResource.hasValue() ? this.profileResource.value() : null,
+  );
   readonly isSelf = computed(() => this.profile()?.id === this.auth.user()?.id);
   readonly notFound = computed(() => {
     const error = this.profileResource.error();

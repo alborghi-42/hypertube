@@ -51,6 +51,7 @@ func (h *Handler) RegisterRoutes(api, authed *gin.RouterGroup) {
 	api.POST("/auth/register", h.register)
 	api.POST("/auth/login", h.login)
 	api.POST("/auth/logout", h.logout)
+	api.GET("/auth/session", h.sessions.Optional(), h.session)
 	authed.GET("/auth/me", h.me)
 }
 
@@ -192,6 +193,18 @@ func (h *Handler) logout(c *gin.Context) {
 		h.log.Warn("delete session failed", "error", err)
 	}
 	c.Status(http.StatusNoContent)
+}
+
+// GET /api/auth/session — {"user": <the /auth/me body>} or {"user": null}.
+// Always 200: the app asks it on every first load, and a 401 for a visitor
+// who is simply not logged in would be a console error in the browser.
+func (h *Handler) session(c *gin.Context) {
+	u := CurrentUser(c)
+	if u == nil {
+		c.JSON(http.StatusOK, gin.H{"user": nil})
+		return
+	}
+	c.JSON(http.StatusOK, gin.H{"user": selfView(u)})
 }
 
 // GET /api/auth/me — the current user, including their own email.

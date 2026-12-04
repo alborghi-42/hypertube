@@ -15,10 +15,12 @@
 
 .back-link {
   align-self: flex-start;
-  font-family: var(--ht-font-mono);
-  font-size: 0.78rem;
+  font-style: italic;
+  font-size: 0.95rem;
   color: var(--ht-text-1);
-  text-decoration: none;
+  text-decoration: underline;
+  text-decoration-color: var(--ht-border-bold);
+  text-underline-offset: 0.2em;
 
   &:hover,
   &:focus-visible {
@@ -43,9 +45,33 @@
   width: 100%;
   aspect-ratio: 2 / 3;
   object-fit: cover;
-  border: 1px solid var(--ht-border);
-  border-radius: 0.45rem;
+  border-radius: var(--ht-radius-frame);
+  box-shadow: 0 0 0 1px var(--ht-border);
   background: var(--ht-bg-1);
+}
+
+/* No usable cover: the film's title card, as in the library. */
+.title-card {
+  display: grid;
+  place-items: center;
+  padding: 1.25rem;
+  text-align: center;
+  background: var(--ht-grain), radial-gradient(ellipse 75% 80% at 50% 45%, #1d3047 0%, #0a121b 85%);
+  background-size:
+    160px 160px,
+    100% 100%;
+  box-shadow:
+    inset 0 0 0 6px #0a121b,
+    inset 0 0 0 7px var(--ht-border-bold);
+
+  span {
+    font-family: var(--ht-font-display);
+    font-size: 1.5rem;
+    line-height: 1.2;
+    color: var(--ht-text-0);
+    text-wrap: balance;
+    overflow-wrap: anywhere;
+  }
 }
 
 .head-text {
@@ -57,8 +83,10 @@
   h1 {
     margin: 0;
     font-family: var(--ht-font-display);
-    font-size: clamp(1.5rem, 4vw, 2.4rem);
+    font-weight: 400;
+    font-size: var(--ht-step-3);
     line-height: 1.1;
+    text-wrap: balance;
     color: var(--ht-text-0);
     overflow-wrap: anywhere;
   }
@@ -68,13 +96,20 @@
   margin: 0;
   display: flex;
   flex-wrap: wrap;
-  gap: 0.4rem 1rem;
-  font-family: var(--ht-font-mono);
-  font-size: 0.82rem;
+  gap: 0.2rem 1.25rem;
+  font-size: 1rem;
+  font-variant-numeric: lining-nums tabular-nums;
   color: var(--ht-text-1);
 
   .rating {
     color: var(--ht-accent);
+    font-weight: 600;
+
+    &.unrated {
+      color: var(--ht-text-2);
+      font-weight: 400;
+      font-style: italic;
+    }
   }
 }
 
@@ -87,19 +122,20 @@
   gap: 0.4rem;
 
   li {
-    border: 1px solid color-mix(in oklch, var(--ht-border) 70%, var(--ht-accent) 30%);
-    border-radius: 999px;
-    padding: 0.2rem 0.6rem;
-    font-family: var(--ht-font-mono);
-    font-size: 0.72rem;
-    color: var(--ht-text-0);
+    border: 1px solid var(--ht-border-bold);
+    border-radius: var(--ht-radius-sm);
+    padding: 0.05rem 0.5rem;
+    font-size: 0.9rem;
+    font-style: italic;
+    color: var(--ht-text-1);
   }
 }
 
 .summary {
   margin: 0;
+  max-width: 68ch;
   color: var(--ht-text-1);
-  line-height: 1.55;
+  line-height: 1.6;
   white-space: pre-line;
   overflow-wrap: anywhere;
 }
@@ -110,7 +146,9 @@
 
   h2 {
     margin: 0 0 0.8rem;
-    font-size: 1rem;
+    font-family: var(--ht-font-display);
+    font-weight: 400;
+    font-size: var(--ht-step-1);
     color: var(--ht-text-0);
   }
 
@@ -122,10 +160,8 @@
   }
 
   dt {
-    font-family: var(--ht-font-mono);
-    font-size: 0.7rem;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
+    font-style: italic;
+    font-size: 0.95rem;
     color: var(--ht-text-2);
   }
 
@@ -140,12 +176,12 @@
   margin: 1rem 0 0;
   display: flex;
   flex-wrap: wrap;
-  gap: 1rem;
-  font-family: var(--ht-font-mono);
-  font-size: 0.78rem;
+  gap: 0.5rem 1.5rem;
+  font-size: 0.95rem;
 
   a {
     color: var(--ht-accent);
+    text-underline-offset: 0.2em;
   }
 }
 
@@ -154,7 +190,7 @@
 }
 
 .state {
-  border: 1px dashed var(--ht-border);
+  border: 1px solid var(--ht-border);
   background: var(--ht-bg-1);
   padding: 1.5rem;
   display: grid;
@@ -163,15 +199,16 @@
 
   h1 {
     margin: 0;
-    font-size: 1.1rem;
+    font-family: var(--ht-font-display);
+    font-weight: 400;
+    font-size: var(--ht-step-2);
     color: var(--ht-text-0);
   }
 
   p {
     margin: 0;
-    font-family: var(--ht-font-mono);
-    font-size: 0.8rem;
-    color: var(--ht-text-2);
+    font-style: italic;
+    color: var(--ht-text-1);
   }
 
   &.error {
@@ -189,17 +226,17 @@
 }
 
 .retry-btn {
-  border: 1px solid var(--ht-border);
-  background: var(--ht-bg-0);
-  color: var(--ht-text-0);
-  border-radius: 999px;
-  padding: 0.45rem 0.95rem;
-  font-family: var(--ht-font-mono);
-  font-size: 0.74rem;
+  border: 1px solid var(--ht-accent);
+  background: transparent;
+  color: var(--ht-accent);
+  border-radius: var(--ht-radius-sm);
+  padding: 0.45rem 1.1rem;
+  font-size: 0.95rem;
   cursor: pointer;
 
   &:hover {
-    border-color: var(--ht-accent-soft);
+    background: var(--ht-accent);
+    color: var(--ht-on-accent);
   }
 }
 

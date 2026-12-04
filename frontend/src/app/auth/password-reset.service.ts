@@ -27,7 +27,7 @@ export class PasswordResetService {
 
   /**
    * The /api CSRF check needs the XSRF-TOKEN cookie, which the backend sets on
-   * any GET. loadUser (GET /api/auth/me, cached) guarantees one has happened.
+   * any GET. loadUser (GET /api/auth/session, cached) guarantees one has happened.
    */
   private async ensureCsrfCookie(): Promise<void> {
     await this.auth.loadUser();

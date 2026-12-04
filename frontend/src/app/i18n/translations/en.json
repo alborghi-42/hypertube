@@ -20,7 +20,8 @@
     "signup": "Sign up"
   },
   "footer": {
-    "project": "42 project · {{year}}"
+    "project": "A 42 school project, {{year}}",
+    "note": "Every film here is in the public domain."
   },
   "fields": {
     "email": "Email",
@@ -133,26 +134,25 @@
     "edit": "Edit your profile"
   },
   "browse": {
-    "statusLine": "Hypertube // Video Feed",
-    "title": "Discover, Search, Watch",
-    "subtitle": "Legal films from the Internet Archive, streamed while the server downloads them.",
+    "title": "Films that belong to everyone",
+    "subtitle": "Silent classics, noir and B-movies from the Internet Archive and Public Domain Torrents. Pick one and it plays while the server downloads it.",
     "searchRegion": "Hypertube search",
     "searchLabel": "Search videos",
-    "searchPlaceholder": "Search Hypertube",
+    "searchPlaceholder": "Search the archive",
     "searchAria": "Search Hypertube videos",
-    "loadingTitle": "Loading media feed...",
-    "loadingBody": "Pulling the latest catalog from the Internet Archive.",
+    "loadingTitle": "Loading films…",
+    "loadingBody": "Asking the Internet Archive and Public Domain Torrents for their catalogues. The first page can take a few seconds.",
     "errorTitle": "Could not load media feed",
     "errorBody": "The media API did not respond correctly.",
     "results": "Video results",
     "videoAria": "Video titled {{title}} by {{channel}}",
     "videoDetails": "Video details",
-    "emptyTitle": "No videos found",
+    "emptyTitle": "No films found",
     "emptyBody": "Try a broader search term or reset the filters.",
     "loadingMoreAria": "Loading more videos",
     "loadingMore": "Loading more...",
     "nextPageFailed": "Failed to load next page.",
-    "endOfFeed": "// end of feed",
+    "endOfFeed": "The End",
     "unknownDate": "Unknown date",
     "unknownYear": "Year unknown",
     "imdbRating": "IMDb {{rating}}",
@@ -211,7 +211,7 @@
     "movie": "Movie"
   },
   "movie": {
-    "back": "← Back to the library",
+    "back": "Back to the library",
     "loading": "Loading movie...",
     "errorTitle": "Could not load this movie",
     "errorBody": "It may not exist on its provider, or the provider did not respond.",

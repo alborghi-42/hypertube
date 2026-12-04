@@ -50,7 +50,8 @@ export class MoviePage {
   });
 
   readonly movie = computed(() => {
-    const d = this.details.value();
+    // value() throws while the resource is in its error state (the template shows it).
+    const d = this.details.hasValue() ? this.details.value() : undefined;
     if (d === undefined) return null;
     const title = d.title?.trim() || this.externalId();
     return {
